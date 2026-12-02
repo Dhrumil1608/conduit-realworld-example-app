@@ -1,3 +1,4 @@
+// Phase 3 trigger test 2 — frontend-only change
 // Phase 3 CodePipeline trigger diagnostic — frontend-only test
 import { Outlet } from "react-router-dom";
 import BannerContainer from "../components/BannerContainer";
