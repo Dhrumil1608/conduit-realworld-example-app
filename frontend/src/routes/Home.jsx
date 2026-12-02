@@ -16,7 +16,7 @@ function Home() {
         <BannerContainer>
           <h1 className="logo-font">conduit</h1>
           <p>A place to share your knowledge.</p>
-          <p>Frontend CI/CD deployment test — version 2</p>
+          <p>Frontend automatic trigger proof — 2 December 2026</p>
         </BannerContainer>
       )}
       <ContainerRow type="page">
