@@ -54,3 +54,8 @@ terraform/prod.tfvars
 # Local Terraform backups and review files
 *.backup
 terraform/*-review.txt
+
+# Additional environment file protection
+.env.*
+!.env.example
+!.env.*.example

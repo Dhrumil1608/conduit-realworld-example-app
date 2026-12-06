@@ -1,4 +1,3 @@
-
 # Upload the public SSH key to AWS.
 # The private key remains on the local computer.
 resource "aws_key_pair" "app" {
@@ -33,7 +32,7 @@ data "aws_ami" "ubuntu" {
 
 # Conduit application EC2 instance.
 resource "aws_instance" "app" {
-  ami                    = data.aws_ami.ubuntu.id
+  ami                    = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.public[0].id
   vpc_security_group_ids = [aws_security_group.ec2.id]
@@ -59,6 +58,12 @@ resource "aws_instance" "app" {
 
   user_data_replace_on_change = true
 
+  # Temporarily preserve the existing EC2 instance during
+  # Phase 3 CI/CD stabilization.
+  #
+  # The updated bootstrap template will be used for new instances.
+  # Remove this protection only during an explicitly approved
+  # instance replacement or infrastructure rebuild.
   lifecycle {
     ignore_changes = [
       user_data

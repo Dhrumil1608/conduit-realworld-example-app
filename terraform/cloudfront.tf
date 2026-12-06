@@ -24,10 +24,6 @@ resource "aws_cloudfront_distribution" "main" {
     connection_attempts         = 3
     connection_timeout          = 10
     response_completion_timeout = 0
-
-    s3_origin_config {
-      origin_access_identity = ""
-    }
   }
 
   # Origin 2: EC2 instance for backend API requests.
@@ -100,11 +96,6 @@ resource "aws_cloudfront_distribution" "main" {
   tags = merge(local.common_tags, {
     Name = "${local.common_name}-cloudfront"
   })
-
-  # Preserve the existing live origins during pipeline infrastructure creation.
-  lifecycle {
-    ignore_changes = [origin]
-  }
 }
 
 # AWS-managed cache policy: optimized caching for frontend content.

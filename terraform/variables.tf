@@ -120,11 +120,27 @@ variable "root_volume_size_gb" {
 variable "ssh_public_key_path" {
   description = "Local path to the EC2 SSH public key"
   type        = string
-  default     = "C:/Users/Dhrumil/.ssh/conduit-dev.pub"
 }
 
 variable "ssh_allowed_cidr" {
-  description = "Public IP allowed to connect to EC2 through SSH"
+  description = "Administrator CIDR allowed to connect to EC2 through SSH"
   type        = string
-  default     = "123.201.15.171/32"
+
+  validation {
+    condition     = can(cidrnetmask(var.ssh_allowed_cidr))
+    error_message = "Provide a valid IPv4 CIDR block."
+  }
+}
+variable "ami_id" {
+  description = "Optional EC2 AMI ID override. Pin an existing environment to its deployed AMI to prevent unintended instance replacement."
+  type        = string
+  default     = null
+
+  validation {
+    condition = var.ami_id == null ? true : can(regex(
+      "^ami-[0-9a-f]+$",
+      var.ami_id
+    ))
+    error_message = "The AMI ID must be a valid AWS AMI identifier."
+  }
 }
