@@ -127,24 +127,12 @@ data "aws_iam_policy_document" "pipeline_permissions" {
 
     actions = [
       "codedeploy:CreateDeployment",
+      "codedeploy:GetDeployment",
       "codedeploy:GetDeploymentGroup"
     ]
 
     resources = [
       aws_codedeploy_deployment_group.backend.arn
-    ]
-  }
-
-  statement {
-    sid    = "CodeDeployDeploymentAccess"
-    effect = "Allow"
-
-    actions = [
-      "codedeploy:GetDeployment"
-    ]
-
-    resources = [
-      "arn:${data.aws_partition.current.partition}:codedeploy:${var.aws_region}:${data.aws_caller_identity.current.account_id}:deployment/*"
     ]
   }
 
