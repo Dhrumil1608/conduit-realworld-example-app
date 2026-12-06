@@ -1,4 +1,31 @@
+# Development environment configuration.
+# Copy to dev.tfvars and replace the example values.
+
 project_name = "conduit-realworld"
-aws_region = "ap-south-1"
-github_repository = "dhrumil1608/conduit-realworld-example-app"
-github_branch = "develop"
+aws_region   = "ap-south-1"
+
+availability_zones = [
+  "ap-south-1a",
+  "ap-south-1b"
+]
+
+github_repository = "YOUR_GITHUB_USERNAME/conduit-realworld-example-app"
+github_branch     = "develop"
+
+instance_type       = "t2.micro"
+root_volume_size_gb = 20
+
+# Pin the deployed AMI for an existing environment.
+# Leave null for initial AMI discovery.
+ami_id = null
+
+ssh_public_key_path = "~/.ssh/conduit-dev.pub"
+ssh_allowed_cidr    = "203.0.113.10/32"
+
+db_instance_class        = "db.t3.micro"
+db_allocated_storage_gb  = 20
+db_backup_retention_days = 1
+db_deletion_protection   = false
+db_skip_final_snapshot   = true
+
+secret_recovery_days = 0

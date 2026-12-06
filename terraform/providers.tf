@@ -1,11 +1,9 @@
-
 provider "aws" {
-  region  = var.aws_region
-  profile = "aws-learning-new"
+  region = var.aws_region
 
   default_tags {
     tags = {
-      Project     = "conduit-realworld"
+      Project     = var.project_name
       Environment = terraform.workspace
       ManagedBy   = "Terraform"
     }

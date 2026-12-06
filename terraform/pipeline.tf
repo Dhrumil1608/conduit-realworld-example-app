@@ -8,13 +8,11 @@ data "aws_partition" "current" {}
 variable "github_repository" {
   description = "GitHub repository in owner/repository format"
   type        = string
-  default     = "dhrumil1608/conduit-realworld-example-app"
 }
 
 variable "github_branch" {
   description = "Git branch used for automatic deployments"
   type        = string
-  default     = "develop"
 }
 
 
@@ -229,7 +227,7 @@ resource "aws_codedeploy_app" "backend" {
 
 resource "aws_codedeploy_deployment_group" "backend" {
   app_name              = aws_codedeploy_app.backend.name
-  deployment_group_name = "${local.common_name}-backend-dev"
+  deployment_group_name = "${local.common_name}-backend-${local.environment}"
   service_role_arn      = aws_iam_role.codedeploy.arn
 
   deployment_config_name = "CodeDeployDefault.AllAtOnce"
@@ -298,7 +296,10 @@ resource "aws_codepipeline" "backend" {
             "scripts/**",
             "appspec.yml",
             "buildspec-backend.yml",
-            "ecosystem.config.js"
+            "ecosystem.config.js",
+            "package.json",
+            "package-lock.json",
+            "vitest.config.js"
           ]
         }
       }
@@ -399,7 +400,8 @@ resource "aws_codepipeline" "frontend" {
             "frontend/**",
             "buildspec-frontend.yml",
             "package.json",
-            "package-lock.json"
+            "package-lock.json",
+            "vitest.config.js"
           ]
         }
       }

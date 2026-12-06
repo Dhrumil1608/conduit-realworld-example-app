@@ -7,10 +7,27 @@ phases:
 
   pre_build:
     commands:
-      - npm ci
+      - echo "Checking runtime versions"
+      - node --version
+      - npm --version
+      - echo "Installing project dependencies"
+      - npm ci --include=dev
 
   build:
     commands:
+      - echo "Running frontend unit tests"
+      - npm run test -- --run --project frontend
+      - echo "Building frontend application"
       - npm run build -w frontend
+
+  post_build:
+    commands:
+      - |
+        if [ "$CODEBUILD_BUILD_SUCCEEDING" != "1" ]; then
+          echo "Build or tests failed. Deployment skipped."
+          exit 1
+        fi
+      - echo "Deploying frontend to S3"
       - aws s3 sync frontend/dist "s3://${FRONTEND_BUCKET}" --delete
+      - echo "Invalidating CloudFront cache"
       - aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" --paths "/*"

@@ -1,34 +1,145 @@
 #!/bin/bash
-set -euxo pipefail
+set -euo pipefail
+
 exec > >(tee -a /var/log/user-data.log) 2>&1
 
-# Create the application configuration directory.
+export DEBIAN_FRONTEND=noninteractive
+
+echo "===== CONDUIT SERVER BOOTSTRAP ====="
+
+# Environment metadata.
 mkdir -p /etc/conduit
 
-# Write non-secret environment metadata.
 cat > /etc/conduit/conduit.env <<EOF
 AWS_REGION=${aws_region}
 ENVIRONMENT=${environment}
 PROJECT_NAME=${project_name}
 EOF
+
 chmod 644 /etc/conduit/conduit.env
-
-# Install the AWS CodeDeploy agent.
 source /etc/conduit/conduit.env
-sudo apt-get update
-sudo apt-get install -y ruby-full wget
 
-wget -q "https://aws-codedeploy-$${AWS_REGION}.s3.$${AWS_REGION}.amazonaws.com/latest/install" \
+# Operating system dependencies.
+apt-get update
+
+apt-get install -y \
+  ca-certificates \
+  curl \
+  wget \
+  unzip \
+  jq \
+  nginx \
+  ruby-full \
+  build-essential
+
+# Configure persistent swap.
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+fi
+
+if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
+  swapon /swapfile
+fi
+
+if ! grep -q '^/swapfile ' /etc/fstab; then
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# Install Node.js 22.
+curl -fsSL https://deb.nodesource.com/setup_22.x \
+  -o /tmp/nodesource-setup.sh
+
+bash /tmp/nodesource-setup.sh
+
+apt-get install -y nodejs
+
+# Install AWS CLI v2.
+if ! command -v aws >/dev/null 2>&1; then
+  curl -fsSL \
+    https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip \
+    -o /tmp/awscliv2.zip
+
+  unzip -q /tmp/awscliv2.zip -d /tmp/awscli-install
+
+  /tmp/awscli-install/aws/install
+fi
+
+# Install PM2.
+npm install -g pm2@7.1.2
+
+# Create application directories.
+install -d -o ubuntu -g ubuntu -m 0755 /opt/conduit
+install -d -o ubuntu -g ubuntu -m 0755 /opt/conduit/app
+install -d -o ubuntu -g ubuntu -m 0755 /var/log/conduit
+
+# Configure Nginx reverse proxy.
+cat > /etc/nginx/sites-available/conduit <<'EOF'
+server {
+    listen 80 default_server;
+    server_name _;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location = /health {
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 404;
+    }
+}
+EOF
+
+rm -f /etc/nginx/sites-enabled/default
+
+ln -sfn \
+  /etc/nginx/sites-available/conduit \
+  /etc/nginx/sites-enabled/conduit
+
+nginx -t
+
+systemctl enable nginx
+systemctl restart nginx
+
+# Configure PM2 startup under ubuntu.
+pm2 startup systemd -u ubuntu --hp /home/ubuntu
+
+sudo -u ubuntu -H env \
+  PM2_HOME=/home/ubuntu/.pm2 \
+  pm2 save --force
+
+systemctl enable pm2-ubuntu
+
+# Install AWS CodeDeploy agent.
+wget -q \
+  "https://aws-codedeploy-$${AWS_REGION}.s3.$${AWS_REGION}.amazonaws.com/latest/install" \
   -O /tmp/codedeploy-install
 
 chmod +x /tmp/codedeploy-install
-sudo /tmp/codedeploy-install auto
 
-# Configure 2 GB swap space for the small EC2 instance.
-fallocate -l 2G /swapfile
-chmod 600 /swapfile
-mkswap /swapfile
-swapon /swapfile
+/tmp/codedeploy-install auto
 
-# Enable swap automatically after reboot.
-echo '/swapfile none swap sw 0 0' >> /etc/fstab
+systemctl enable codedeploy-agent
+systemctl start codedeploy-agent
+
+# Final software validation.
+node --version
+npm --version
+aws --version
+jq --version
+nginx -v
+
+systemctl is-active nginx
+systemctl is-active codedeploy-agent
+
+echo "===== CONDUIT BOOTSTRAP COMPLETED ====="

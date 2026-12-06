@@ -358,7 +358,7 @@ data "aws_iam_policy_document" "frontend_codebuild_permissions" {
     ]
 
     resources = [
-      "arn:${data.aws_partition.current.partition}:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/${aws_cloudfront_distribution.main.id}"
+      aws_cloudfront_distribution.main.arn
     ]
   }
 }
