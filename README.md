@@ -132,3 +132,22 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 - [RealWorld (GitHub)](https://github.com/gothinkster/realworld)
 - [CodebaseShow](https://codebase.show/)
 - [How to write a Good readme](https://bulldogjob.com/news/449-how-to-write-a-good-readme-for-your-github-project)
+
+## AWS DevOps Capstone - Dhrumil Shah
+
+This fork extends the RealWorld application with Terraform-managed AWS infrastructure and independent CI/CD pipelines.
+
+### Documentation
+
+- [Deployment guide](docs/DEPLOYMENT.md)
+- [Phase 3 CI/CD](docs/phase3-cicd.md)
+- [Phase 3 validation evidence](docs/phase3-validation.md)
+- [Terraform infrastructure](terraform/README.md)
+
+### Phase 3 results
+
+- Backend and frontend pipelines automatically triggered and independently validated.
+- 26 unit tests passed.
+- CodeDeploy automatic rollback demonstrated.
+- Development Terraform plan reports no changes.
+- Successful pipeline and application screenshots retained.
