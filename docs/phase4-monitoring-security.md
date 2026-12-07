@@ -1,8 +1,8 @@
-\# Phase 4 — Monitoring, Security and Cost Management
+# Phase 4 — Monitoring, Security and Cost Management
 
 
 
-\## Overview
+## Overview
 
 
 
@@ -10,71 +10,71 @@ Phase 4 extends the Conduit AWS development infrastructure with centralized moni
 
 
 
-\- Environment: Development
+- Environment: Development
 
-\- AWS region: ap-south-1 (Mumbai)
+- AWS region: ap-south-1 (Mumbai)
 
-\- Global security events region: us-east-1
+- Global security events region: us-east-1
 
-\- Infrastructure management: Terraform
+- Infrastructure management: Terraform
 
-\- Implementation and validation date: December 7, 2026
-
-
-
-\## Monitoring
+- Implementation and validation date: December 7, 2026
 
 
 
-\- Installed and configured Amazon CloudWatch Agent on the existing EC2 instance.
-
-\- Enabled automatic agent startup.
-
-\- Configured CPU, memory and disk monitoring.
-
-\- Configured centralized Nginx access and error logs.
-
-\- Configured centralized backend application output and error logs.
-
-\- Configured cloud-init bootstrap logging.
-
-\- Configured 14-day application log retention.
-
-\- Created a centralized CloudWatch dashboard.
-
-\- Configured CPU and memory utilization alarms with an 80% threshold.
-
-\- Configured an Nginx HTTP 5xx error alarm.
-
-\- Verified alarm and recovery email notifications using controlled alarm-state tests.
+## Monitoring
 
 
 
-\## Security Auditing
+- Installed and configured Amazon CloudWatch Agent on the existing EC2 instance.
+
+- Enabled automatic agent startup.
+
+- Configured CPU, memory and disk monitoring.
+
+- Configured centralized Nginx access and error logs.
+
+- Configured centralized backend application output and error logs.
+
+- Configured cloud-init bootstrap logging.
+
+- Configured 14-day application log retention.
+
+- Created a centralized CloudWatch dashboard.
+
+- Configured CPU and memory utilization alarms with an 80% threshold.
+
+- Configured an Nginx HTTP 5xx error alarm.
+
+- Verified alarm and recovery email notifications using controlled alarm-state tests.
 
 
 
-\- Configured a multi-region AWS CloudTrail.
-
-\- Configured private, encrypted S3 storage for audit logs.
-
-\- Configured CloudTrail integration with CloudWatch Logs.
-
-\- Configured 30-day CloudTrail CloudWatch log retention.
-
-\- Configured 90-day CloudTrail S3 log retention.
-
-\- Verified successful delivery of CloudTrail audit records.
-
-\- Configured EventBridge rules for IAM and security group activity.
-
-\- Configured cross-region forwarding of global security events.
-
-\- Configured readable SNS messages using EventBridge input transformers.
+## Security Auditing
 
 
 
-\## Security Alert Validation
+- Configured a multi-region AWS CloudTrail.
+
+- Configured private, encrypted S3 storage for audit logs.
+
+- Configured CloudTrail integration with CloudWatch Logs.
+
+- Configured 30-day CloudTrail CloudWatch log retention.
+
+- Configured 90-day CloudTrail S3 log retention.
+
+- Verified successful delivery of CloudTrail audit records.
+
+- Configured EventBridge rules for IAM and security group activity.
+
+- Configured cross-region forwarding of global security events.
+
+- Configured readable SNS messages using EventBridge input transformers.
+
+
+
+## Security Alert Validation
 
 
 
@@ -110,19 +110,19 @@ No actual root account login was required for the offline root login pattern tes
 
 
 
-\## Cost Management
+## Cost Management
 
 
 
-\- Configured a monthly AWS budget of USD 5.
+- Configured a monthly AWS budget of USD 5.
 
-\- Configured an actual-spend notification threshold of 80%.
+- Configured an actual-spend notification threshold of 80%.
 
-\- Excluded credits from monitored budget calculations.
+- Excluded credits from monitored budget calculations.
 
-\- Verified successful budget threshold notification delivery.
+- Verified successful budget threshold notification delivery.
 
-\- Preserved the existing account budget.
+- Preserved the existing account budget.
 
 
 
@@ -130,47 +130,47 @@ The monitored monthly cost on December 7, 2026 was USD 7.368. Monitored cost doe
 
 
 
-\## Infrastructure Validation
+## Infrastructure Validation
 
 
 
-\- Phase 4 monitoring and security resources were deployed through Terraform.
+- Phase 4 monitoring and security resources were deployed through Terraform.
 
-\- Existing EC2, RDS, CloudFront and CI/CD infrastructure was preserved.
+- Existing EC2, RDS, CloudFront and CI/CD infrastructure was preserved.
 
-\- Terraform configuration validation succeeded.
+- Terraform configuration validation succeeded.
 
-\- The final development Terraform plan reported no infrastructure changes.
+- The final development Terraform plan reported no infrastructure changes.
 
-\- Backend and frontend pipelines remained successful.
+- Backend and frontend pipelines remained successful.
 
-\- No manual CI/CD pipeline executions were required.
+- No manual CI/CD pipeline executions were required.
 
-\- The application and backend API remained healthy.
-
-
-
-\## Design Decisions and Limitations
+- The application and backend API remained healthy.
 
 
 
-\- CloudTrail bucket force destruction remains disabled to protect audit records against accidental deletion.
-
-\- The existing EC2 CloudWatch Agent was configured without replacing the instance.
-
-\- CloudWatch Agent configuration is included in the Terraform bootstrap templates for future instances.
-
-\- Fresh-instance bootstrap and reboot validation remain pending.
-
-\- CPU, memory and HTTP 5xx notification delivery was validated through controlled alarm-state tests rather than deliberate application disruption.
-
-\- PM2 wildcard log collection should be reviewed during future log rotation validation.
-
-\- Production infrastructure validation remains outside the Phase 4 development deployment.
+## Design Decisions and Limitations
 
 
 
-\## Phase 4 Evidence
+- CloudTrail bucket force destruction remains disabled to protect audit records against accidental deletion.
+
+- The existing EC2 CloudWatch Agent was configured without replacing the instance.
+
+- CloudWatch Agent configuration is included in the Terraform bootstrap templates for future instances.
+
+- Fresh-instance bootstrap and reboot validation remain pending.
+
+- CPU, memory and HTTP 5xx notification delivery was validated through controlled alarm-state tests rather than deliberate application disruption.
+
+- PM2 wildcard log collection should be reviewed during future log rotation validation.
+
+- Production infrastructure validation remains outside the Phase 4 development deployment.
+
+
+
+## Phase 4 Evidence
 
 
 
@@ -182,7 +182,7 @@ The evidence includes CloudWatch dashboard configuration, alarm and recovery ema
 
 
 
-\## Phase 4 Conclusion
+## Phase 4 Conclusion
 
 
 
