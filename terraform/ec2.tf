@@ -50,11 +50,21 @@ resource "aws_instance" "app" {
     encrypted   = true
   }
 
+
   user_data = templatefile("${path.module}/templates/user_data.sh.tftpl", {
     aws_region   = var.aws_region
     environment  = local.environment
     project_name = var.project_name
+
+    cloudwatch_agent_config = templatefile("${path.module}/templates/cloudwatch-agent.json.tftpl", {
+      nginx_access_log_group = aws_cloudwatch_log_group.monitoring["nginx_access"].name
+      nginx_error_log_group  = aws_cloudwatch_log_group.monitoring["nginx_error"].name
+      app_output_log_group   = aws_cloudwatch_log_group.monitoring["app_output"].name
+      app_error_log_group    = aws_cloudwatch_log_group.monitoring["app_error"].name
+      bootstrap_log_group    = aws_cloudwatch_log_group.monitoring["bootstrap"].name
+    })
   })
+
 
   user_data_replace_on_change = true
 

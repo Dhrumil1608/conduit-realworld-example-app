@@ -151,3 +151,17 @@ This fork extends the RealWorld application with Terraform-managed AWS infrastru
 - CodeDeploy automatic rollback demonstrated.
 - Development Terraform plan reports no changes.
 - Successful pipeline and application screenshots retained.
+
+## Phase 4 — Monitoring, Security and Cost Management
+
+The development environment includes:
+
+- CloudWatch Agent, centralized logs and dashboards.
+- CPU, memory and Nginx error alarms.
+- SNS email notifications.
+- CloudTrail security auditing.
+- EventBridge security event notifications.
+- AccessDenied threshold monitoring.
+- AWS Budget cost monitoring.
+
+See [Phase 4 implementation and validation](docs/phase4-monitoring-security.md).

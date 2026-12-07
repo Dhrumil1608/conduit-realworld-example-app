@@ -27,3 +27,8 @@ db_deletion_protection   = true
 db_skip_final_snapshot   = false
 
 secret_recovery_days = 7
+
+alert_email                   = "your-email@example.com"
+monitoring_log_retention_days = 30
+create_account_resources      = false
+monthly_budget_amount         = 5

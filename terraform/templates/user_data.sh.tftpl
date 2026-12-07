@@ -132,6 +132,28 @@ chmod +x /tmp/codedeploy-install
 systemctl enable codedeploy-agent
 systemctl start codedeploy-agent
 
+# Install and configure the CloudWatch Agent.
+
+if ! dpkg-query -W amazon-cloudwatch-agent >/dev/null 2>&1; then
+  curl -fsSL --retry 3 \
+    https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb \
+    -o /tmp/amazon-cloudwatch-agent.deb
+
+  dpkg -i /tmp/amazon-cloudwatch-agent.deb
+fi
+
+cat > /opt/aws/amazon-cloudwatch-agent/etc/conduit-config.json <<'CWEOF'
+${cloudwatch_agent_config}
+CWEOF
+
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config \
+  -m ec2 \
+  -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/conduit-config.json
+
+systemctl enable amazon-cloudwatch-agent
+
 # Final software validation.
 node --version
 npm --version
