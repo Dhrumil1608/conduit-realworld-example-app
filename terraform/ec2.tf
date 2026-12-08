@@ -39,6 +39,13 @@ resource "aws_instance" "app" {
   key_name               = aws_key_pair.app.key_name
 
   iam_instance_profile = aws_iam_instance_profile.ec2.name
+  depends_on = [
+    aws_iam_role_policy_attachment.ec2_ssm,
+    aws_iam_role_policy_attachment.ec2_cloudwatch,
+    aws_iam_role_policy.ec2_secrets,
+    aws_iam_role_policy.ec2_pipeline_artifacts,
+    aws_route_table_association.public
+  ]
 
   metadata_options {
     http_tokens = "required"
