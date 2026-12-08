@@ -19,8 +19,36 @@ EOF
 chmod 644 /etc/conduit/conduit.env
 source /etc/conduit/conduit.env
 
+# Wait for internet connectivity and package repositories.
+echo "===== WAITING FOR NETWORK CONNECTIVITY ====="
+
+network_ready=false
+
+for attempt in $(seq 1 30); do
+  echo "Package repository connectivity attempt $attempt of 30"
+
+  if apt-get \
+    -o Acquire::Retries=1 \
+    -o Acquire::http::Timeout=10 \
+    -o Acquire::https::Timeout=10 \
+    -o APT::Update::Error-Mode=any \
+    update; then
+
+    network_ready=true
+    break
+  fi
+
+  sleep 10
+done
+
+if [ "$network_ready" != "true" ]; then
+  echo "ERROR: Package repositories are unreachable."
+  exit 1
+fi
+
+echo "===== NETWORK CONNECTIVITY CONFIRMED ====="
+
 # Operating system dependencies.
-apt-get update
 
 apt-get install -y \
   ca-certificates \
@@ -30,6 +58,7 @@ apt-get install -y \
   jq \
   nginx \
   ruby-full \
+  postgresql-client \
   build-essential
 
 # Configure persistent swap.
@@ -159,9 +188,19 @@ node --version
 npm --version
 aws --version
 jq --version
+psql --version
 nginx -v
 
+# Validate installed services.
 systemctl is-active nginx
 systemctl is-active codedeploy-agent
+systemctl is-active amazon-cloudwatch-agent
+
+# Validate PM2 startup configuration.
+pm2 --version
+systemctl is-enabled pm2-ubuntu
+
+# Validate local Nginx health endpoint.
+curl -fsS http://127.0.0.1/health
 
 echo "===== CONDUIT BOOTSTRAP COMPLETED ====="

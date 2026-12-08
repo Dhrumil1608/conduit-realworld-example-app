@@ -144,3 +144,13 @@ variable "ami_id" {
     error_message = "The AMI ID must be a valid AWS AMI identifier."
   }
 }
+
+variable "environment" {
+  description = "Deployment environment that must match the selected Terraform workspace."
+  type        = string
+
+  validation {
+    condition     = contains(["dev", "prod"], var.environment)
+    error_message = "Environment must be dev or prod."
+  }
+}
