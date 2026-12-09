@@ -1,370 +1,238 @@
-\# Phase 5 - Multi-Environment Infrastructure and Production Validation
+# Phase 5 - Multi-Environment Infrastructure and Production Validation
 
-
-
-\## Overview
-
-
+## Overview
 
 Phase 5 implemented independent development and production environments using a shared Terraform configuration with separate workspaces, environment-specific variables and isolated infrastructure.
 
-
-
 Validation completed on December 9, 2026.
 
-
-
-\## Environment Architecture
-
-
+## Environment Architecture
 
 | Component | Development | Production |
-
 |---|---|---|
-
 | Terraform workspace | dev | prod |
-
 | GitHub source branch | develop | main |
-
 | VPC CIDR | 10.0.0.0/16 | 10.20.0.0/16 |
-
 | EC2 instance type | t2.micro | t2.micro |
-
 | RDS instance class | db.t3.micro | db.t3.micro |
-
 | Database | conduit-realworld-dev-db | conduit-realworld-prod-db |
-
 | Secrets namespace | conduit/dev/ | conduit/prod/ |
-
 | CloudWatch dashboard | Independent | Independent |
-
 | SNS alerts | Independent | Independent |
-
 | Backend pipeline | Independent | Independent |
-
 | Frontend pipeline | Independent | Independent |
-
-
 
 Production infrastructure was temporary and was removed after successful validation.
 
-
-
-\## Terraform Workspace Safety
-
-
+## Terraform Workspace Safety
 
 The following safety controls were implemented and tested:
 
+- Default workspace blocked.
 
+- Environment and workspace mismatch blocked.
 
-\- Default workspace blocked.
+- Shared account-level resources restricted to the development workspace.
 
-\- Environment and workspace mismatch blocked.
+- Independent Terraform state for development and production.
 
-\- Shared account-level resources restricted to the development workspace.
+- Environment-specific variable files.
 
-\- Independent Terraform state for development and production.
-
-\- Environment-specific variable files.
-
-\- Production-specific database protection and secret recovery settings.
-
-
+- Production-specific database protection and secret recovery settings.
 
 Both negative workspace tests returned exit code 1 as expected.
 
-
-
-\## Production Infrastructure Provisioning
-
-
+## Production Infrastructure Provisioning
 
 Production Terraform apply completed successfully:
 
+- Resources added: 80
 
+- Resources changed: 0
 
-\- Resources added: 80
-
-\- Resources changed: 0
-
-\- Resources destroyed: 0
-
-
+- Resources destroyed: 0
 
 The production environment included EC2, VPC, private RDS, S3, CloudFront, IAM, Secrets Manager, CodePipeline, CodeBuild, CodeDeploy, CloudWatch and SNS.
 
-
-
 Existing development infrastructure was preserved.
 
-
-
-\## Automated EC2 Bootstrap
-
-
+## Automated EC2 Bootstrap
 
 Fresh production EC2 bootstrap successfully configured:
 
+- Node.js 22
 
+- npm
 
-\- Node.js 22
+- PM2
 
-\- npm
+- Nginx
 
-\- PM2
+- AWS CLI
 
-\- Nginx
+- PostgreSQL client
 
-\- AWS CLI
+- CodeDeploy Agent
 
-\- PostgreSQL client
+- CloudWatch Agent
 
-\- CodeDeploy Agent
-
-\- CloudWatch Agent
-
-\- Swap configuration
-
-
+- Swap configuration
 
 Cloud-init completed successfully.
 
-
-
-\## Production CI/CD Validation
-
-
+## Production CI/CD Validation
 
 Implementation pull request: #20
 
-
-
 Production release pull request: #21
-
-
 
 Production release revision:
 
-
-
 962e1f3bad5a54b0f7ee43b993056dab44fb6b20
 
-
-
 Both production pipelines automatically executed following the develop-to-main release.
-
-
 
 Backend execution:
 
 b1097bf3-8329-42d3-bad9-62cb9ce128bc
 
-
-
 Frontend execution:
 
 19bb398c-5692-4784-bad7-e6d06446e0e1
 
-
-
 Both pipelines succeeded. Development pipeline executions remained unchanged.
 
-
-
-\## Application and Database Isolation
-
-
+## Application and Database Isolation
 
 The production application was deployed and accessed successfully through CloudFront.
 
-
-
 A production article was created using the application interface with production-specific tags.
-
-
 
 Validation results:
 
+- Production article query returned one matching article.
 
+- Development article query returned zero matching articles.
 
-\- Production article query returned one matching article.
+- Production tags were present.
 
-\- Development article query returned zero matching articles.
+- Development tags remained empty.
 
-\- Production tags were present.
-
-\- Development tags remained empty.
-
-\- Both application APIs responded successfully.
-
-
+- Both application APIs responded successfully.
 
 This demonstrated independent development and production application data.
 
-
-
-\## Reboot Validation
-
-
+## Reboot Validation
 
 The production EC2 instance was rebooted.
 
-
-
 The following services recovered successfully:
 
+- Nginx
 
+- CodeDeploy Agent
 
-\- Nginx
+- CloudWatch Agent
 
-\- CodeDeploy Agent
-
-\- CloudWatch Agent
-
-\- PM2
-
-
+- PM2
 
 PM2 automatically restored the conduit-api process.
 
-
-
 The backend API responded successfully and production database records remained available.
-
-
 
 No failed systemd units were reported.
 
+## Monitoring and Security
 
+- Independent development and production CloudWatch dashboards.
 
-\## Monitoring and Security
+- Independent CPU, memory and Nginx 5xx alarms.
 
+- Production SNS email subscription confirmed.
 
+- Shared account-level CloudTrail and security monitoring preserved.
 
-\- Independent development and production CloudWatch dashboards.
+- Existing AWS Budget configuration preserved.
 
-\- Independent CPU, memory and Nginx 5xx alarms.
-
-\- Production SNS email subscription confirmed.
-
-\- Shared account-level CloudTrail and security monitoring preserved.
-
-\- Existing AWS Budget configuration preserved.
-
-
-
-\## Terraform Drift Validation
-
-
+## Terraform Drift Validation
 
 Both environments were validated before production cleanup.
 
+- Terraform validation: successful.
 
+- Development plan: no changes.
 
-\- Terraform validation: successful.
+- Production plan: no changes.
 
-\- Development plan: no changes.
+- Plan exit code: 0.
 
-\- Production plan: no changes.
-
-\- Plan exit code: 0.
-
-
-
-\## Production Cleanup
-
-
+## Production Cleanup
 
 After successful production validation, the temporary production environment was removed to avoid unnecessary AWS costs.
 
-
-
 Approved temporary cleanup settings:
 
+- RDS deletion protection disabled.
 
+- Final RDS snapshot skipped.
 
-\- RDS deletion protection disabled.
-
-\- Final RDS snapshot skipped.
-
-\- Production secret recovery period set to zero days.
-
-
+- Production secret recovery period set to zero days.
 
 Terraform destruction completed successfully:
 
+- Resources added: 0
 
+- Resources changed: 0
 
-\- Resources added: 0
-
-\- Resources changed: 0
-
-\- Resources destroyed: 80
-
-
+- Resources destroyed: 80
 
 Post-destruction verification confirmed:
 
+- Empty production Terraform state.
 
+- No remaining production EC2 instances.
 
-\- Empty production Terraform state.
+- No production RDS database.
 
-\- No remaining production EC2 instances.
+- No production VPC.
 
-\- No production RDS database.
+- No production Elastic IP.
 
-\- No production VPC.
+- No production S3 buckets.
 
-\- No production Elastic IP.
+- No production CloudFront distribution.
 
-\- No production S3 buckets.
+- No production Secrets Manager secrets.
 
-\- No production CloudFront distribution.
+- No production CloudWatch alarms.
 
-\- No production Secrets Manager secrets.
-
-\- No production CloudWatch alarms.
-
-\- No listed production RDS snapshots.
-
-
+- No listed production RDS snapshots.
 
 The production workspace and reusable Terraform configuration were retained for future phases.
 
-
-
-\## Development Preservation
-
-
+## Development Preservation
 
 Following production cleanup:
 
+- Active Terraform workspace: dev
 
+- Development API: healthy
 
-\- Active Terraform workspace: dev
+- Terraform validation: successful
 
-\- Development API: healthy
+- Terraform plan: no changes
 
-\- Terraform validation: successful
+- Plan exit code: 0
 
-\- Terraform plan: no changes
+- CloudTrail logging: enabled
 
-\- Plan exit code: 0
+- Development CPU alarm: OK
 
-\- CloudTrail logging: enabled
+- Development memory alarm: OK
 
-\- Development CPU alarm: OK
+- Development Nginx 5xx alarm: OK
 
-\- Development memory alarm: OK
-
-\- Development Nginx 5xx alarm: OK
-
-
-
-\## Screenshot Evidence
-
-
+## Screenshot Evidence
 
 1\. \[Default workspace guard](../screenshots/phase5-guard-default-workspace-blocked.png)
 
@@ -394,19 +262,10 @@ Following production cleanup:
 
 14\. \[Production cleanup](../screenshots/phase5-production-cleanup.png)
 
-
-
-\## Conclusion
-
-
+## Conclusion
 
 Phase 5 infrastructure implementation and technical validation completed successfully.
 
-
-
 Independent development and production environments, automated deployments, workspace safeguards, database isolation, monitoring and reboot recovery were demonstrated.
 
-
-
 Temporary production infrastructure was destroyed following validation. Development infrastructure and shared account-level resources remain operational.
-
