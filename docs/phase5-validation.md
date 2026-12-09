@@ -234,33 +234,33 @@ Following production cleanup:
 
 ## Screenshot Evidence
 
-1\. \[Default workspace guard](../screenshots/phase5-guard-default-workspace-blocked.png)
+1. [Default workspace guard](../screenshots/phase5-guard-default-workspace-blocked.png)
 
-2\. \[Environment mismatch guard](../screenshots/phase5-guard-environment-mismatch.png)
+2. [Environment mismatch guard](../screenshots/phase5-guard-environment-mismatch.png)
 
-3\. \[Environment isolation](../screenshots/phase5-environment-isolation.png)
+3. [Environment isolation](../screenshots/phase5-environment-isolation.png)
 
-4\. \[Production Terraform plan](../screenshots/phase5-prod-terraform-plan.png)
+4. [Production Terraform plan](../screenshots/phase5-prod-terraform-plan.png)
 
-5\. \[Production EC2 bootstrap](../screenshots/phase5-production-ec2-bootstrap.png)
+5. [Production EC2 bootstrap](../screenshots/phase5-production-ec2-bootstrap.png)
 
-6\. \[Database isolation](../screenshots/phase5-database-isolation.png)
+6. [Database isolation](../screenshots/phase5-database-isolation.png)
 
-7\. \[Environment monitoring](../screenshots/phase5-environment-monitoring.png)
+7. [Environment monitoring](../screenshots/phase5-environment-monitoring.png)
 
-8\. \[Production application health](../screenshots/phase5-production-application-health.png)
+8. [Production application health](../screenshots/phase5-production-application-health.png)
 
-9\. \[Production pipelines](../screenshots/phase5-production-pipelines-success.png)
+9. [Production pipelines](../screenshots/phase5-production-pipelines-success.png)
 
-10\. \[Production reboot validation](../screenshots/phase5-production-reboot-validation.png)
+10. [Production reboot validation](../screenshots/phase5-production-reboot-validation.png)
 
-11\. \[Production release PR](../screenshots/phase5-production-release-pr.png)
+11. [Production release PR](../screenshots/phase5-production-release-pr.png)
 
-12\. \[Terraform final validation](../screenshots/phase5-terraform-final-validation.png)
+12. [Terraform final validation](../screenshots/phase5-terraform-final-validation.png)
 
-13\. \[Production zero drift](../screenshots/phase5-prod-terraform-no-changes.png)
+13. [Production zero drift](../screenshots/phase5-prod-terraform-no-changes.png)
 
-14\. \[Production cleanup](../screenshots/phase5-production-cleanup.png)
+14. [Production cleanup](../screenshots/phase5-production-cleanup.png)
 
 ## Conclusion
 
