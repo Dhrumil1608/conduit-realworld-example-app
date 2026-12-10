@@ -45,3 +45,10 @@ alert_email                   = "your-email@example.com"
 monitoring_log_retention_days = 30
 create_account_resources      = false
 monthly_budget_amount         = 5
+
+# Phase 7 - Parameter Store
+app_parameters = {
+  PORT        = "3001"
+  LOG_LEVEL   = "info"
+  ENVIRONMENT = "prod"
+}

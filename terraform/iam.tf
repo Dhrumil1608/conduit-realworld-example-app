@@ -66,3 +66,49 @@ resource "aws_iam_role_policy" "ec2_secrets" {
   role   = aws_iam_role.ec2.id
   policy = data.aws_iam_policy_document.ec2_secrets.json
 }
+
+# Phase 7 - Environment-specific Parameter Store access.
+
+locals {
+  app_parameter_path_arn = "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/${local.environment}"
+}
+
+data "aws_iam_policy_document" "ec2_parameters" {
+  statement {
+    sid    = "ReadAppParameters"
+    effect = "Allow"
+
+    actions = [
+      "ssm:GetParameter",
+      "ssm:GetParameters",
+      "ssm:GetParametersByPath"
+    ]
+
+    resources = [
+      local.app_parameter_path_arn,
+      "${local.app_parameter_path_arn}/*"
+    ]
+  }
+  statement {
+    sid    = "DenyOtherEnvironmentParameters"
+    effect = "Deny"
+
+    actions = [
+      "ssm:GetParameter",
+      "ssm:GetParameters",
+      "ssm:GetParametersByPath",
+      "ssm:GetParameterHistory"
+    ]
+
+    resources = [
+      "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/${local.environment == "dev" ? "prod" : "dev"}",
+      "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/${local.environment == "dev" ? "prod" : "dev"}/*"
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "ec2_parameters" {
+  name   = "${local.common_name}-parameters-policy"
+  role   = aws_iam_role.ec2.id
+  policy = data.aws_iam_policy_document.ec2_parameters.json
+}

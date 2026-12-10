@@ -35,3 +35,10 @@ monitoring_log_retention_days = 14
 create_account_resources      = true
 monthly_budget_amount         = 5
 environment                   = "dev"
+
+# Phase 7 - Parameter Store
+app_parameters = {
+  PORT        = "3001"
+  LOG_LEVEL   = "debug"
+  ENVIRONMENT = "dev"
+}
