@@ -1,8 +1,8 @@
-\# Phase 8 — Docker and Amazon ECR
+# Phase 8 — Docker and Amazon ECR
 
 
 
-\## 1. Objective
+## 1. Objective
 
 
 
@@ -10,31 +10,31 @@ Containerize the Conduit backend application, validate local execution using Doc
 
 
 
-\## 2. Implementation
+## 2. Implementation
 
 
 
-\- Multi-stage Dockerfile using Node.js 22.
+- Multi-stage Dockerfile using Node.js 22.
 
-\- Debian slim base image.
+- Debian slim base image.
 
-\- Non-root container execution.
+- Non-root container execution.
 
-\- Docker health checks.
+- Docker health checks.
 
-\- Docker Compose orchestration.
+- Docker Compose orchestration.
 
-\- PostgreSQL 16 container with persistent storage.
+- PostgreSQL 16 container with persistent storage.
 
-\- Automated Sequelize database migrations.
+- Automated Sequelize database migrations.
 
-\- Environment-based configuration.
+- Environment-based configuration.
 
-\- Exclusion of sensitive environment files from Docker images.
+- Exclusion of sensitive environment files from Docker images.
 
 
 
-\## 3. ECR Infrastructure
+## 3. ECR Infrastructure
 
 
 
@@ -42,19 +42,19 @@ The private ECR repository was provisioned using Terraform in the development wo
 
 
 
-\- Repository: `conduit-realworld-dev-backend`
+- Repository: `conduit-realworld-dev-backend`
 
-\- Region: `ap-south-1`
+- Region: `ap-south-1`
 
-\- Encryption: AES256
+- Encryption: AES256
 
-\- Image tag mutability: IMMUTABLE
+- Image tag mutability: IMMUTABLE
 
-\- Vulnerability scanning: Basic, scan on push
+- Vulnerability scanning: Basic, scan on push
 
-\- Lifecycle policy: Retain the latest five images
+- Lifecycle policy: Retain the latest five images
 
-\- Force deletion: Disabled
+- Force deletion: Disabled
 
 
 
@@ -62,15 +62,15 @@ Terraform provisioning completed successfully:
 
 
 
-\- 2 resources added
+- 2 resources added
 
-\- 0 resources changed
+- 0 resources changed
 
-\- 0 resources destroyed
+- 0 resources destroyed
 
 
 
-\## 4. Container Image Versions
+## 4. Container Image Versions
 
 
 
@@ -90,7 +90,7 @@ Terraform provisioning completed successfully:
 
 
 
-\## 5. Vulnerability Remediation
+## 5. Vulnerability Remediation
 
 
 
@@ -126,7 +126,7 @@ The image is not considered vulnerability-free or approved for production solely
 
 
 
-\## 6. ECR Runtime Validation
+## 6. ECR Runtime Validation
 
 
 
@@ -138,45 +138,45 @@ Validation confirmed:
 
 
 
-\- Matching remote and local image digests.
+- Matching remote and local image digests.
 
-\- Successful PostgreSQL startup.
+- Successful PostgreSQL startup.
 
-\- Successful database migrations with exit code 0.
+- Successful database migrations with exit code 0.
 
-\- Healthy backend container.
+- Healthy backend container.
 
-\- Non-root runtime user with UID 1000.
+- Non-root runtime user with UID 1000.
 
-\- Successful local API response.
+- Successful local API response.
 
-\- Existing AWS application remained operational.
-
-
-
-\## 7. Security and Cost Controls
+- Existing AWS application remained operational.
 
 
 
-\- Private image repository.
-
-\- Encrypted image storage.
-
-\- Immutable image tags.
-
-\- Automatic image retention policy.
-
-\- Non-root container execution.
-
-\- Sensitive files excluded from Git and Docker images.
-
-\- Local application exposed only on the loopback interface.
-
-\- No additional EC2, RDS, ECS or EKS resources provisioned during this phase.
+## 7. Security and Cost Controls
 
 
 
-\## 8. Terraform Final Validation
+- Private image repository.
+
+- Encrypted image storage.
+
+- Immutable image tags.
+
+- Automatic image retention policy.
+
+- Non-root container execution.
+
+- Sensitive files excluded from Git and Docker images.
+
+- Local application exposed only on the loopback interface.
+
+- No additional EC2, RDS, ECS or EKS resources provisioned during this phase.
+
+
+
+## 8. Terraform Final Validation
 
 
 
@@ -192,7 +192,7 @@ Both the ECR repository and lifecycle policy are managed through Terraform.
 
 
 
-\## 9. Deployment Scope
+## 9. Deployment Scope
 
 
 
@@ -208,31 +208,31 @@ No container-based cutover of the live AWS backend was performed.
 
 
 
-\## 10. Validation Evidence
+## 10. Validation Evidence
 
 
 
-1\. \[Docker build success](../screenshots/phase8-docker-build-success.png)
+1. [Docker build success](../screenshots/phase8-docker-build-success.png)
 
-2\. \[Local container validation](../screenshots/phase8-local-container-validation.png)
+2. [Local container validation](../screenshots/phase8-local-container-validation.png)
 
-3\. \[ECR Terraform plan](../screenshots/phase8-ecr-terraform-plan.png)
+3. [ECR Terraform plan](../screenshots/phase8-ecr-terraform-plan.png)
 
-4\. \[ECR repository configuration](../screenshots/phase8-ecr-repository.png)
+4. [ECR repository configuration](../screenshots/phase8-ecr-repository.png)
 
-5\. \[ECR image push](../screenshots/phase8-ecr-image-push.png)
+5. [ECR image push](../screenshots/phase8-ecr-image-push.png)
 
-6\. \[ECR vulnerability scan](../screenshots/phase8-ecr-image-scan.png)
+6. [ECR vulnerability scan](../screenshots/phase8-ecr-image-scan.png)
 
-7\. \[Vulnerability remediation](../screenshots/phase8-ecr-vulnerability-remediation.png)
+7. [Vulnerability remediation](../screenshots/phase8-ecr-vulnerability-remediation.png)
 
-8\. \[ECR image pull and runtime validation](../screenshots/phase8-ecr-image-pull-validation.png)
+8. [ECR image pull and runtime validation](../screenshots/phase8-ecr-image-pull-validation.png)
 
-9\. \[Terraform zero-drift validation](../screenshots/phase8-terraform-no-changes.png)
+9. [Terraform zero-drift validation](../screenshots/phase8-terraform-no-changes.png)
 
 
 
-\## 11. Conclusion
+## 11. Conclusion
 
 
 

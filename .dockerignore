@@ -30,3 +30,11 @@ docs
 
 .vscode
 .idea
+
+# Additional credential and infrastructure exclusions
+**/*.p12
+**/*.pfx
+**/*.ppk
+**/*.tfvars.json
+**/backend.hcl
+**/.npmrc
