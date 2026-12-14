@@ -1,0 +1,136 @@
+name: Frontend CI/CD
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'frontend/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vitest.config.*'
+      - '.github/workflows/frontend.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conduit-frontend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  frontend:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    environment: dev
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Verify runtime versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install project dependencies
+        run: npm ci --include=dev
+
+      - name: Run frontend unit tests
+        run: npm run test -- --run --project frontend
+
+      - name: Build frontend application
+        run: npm run build -w frontend
+
+      - name: Validate frontend build
+        run: |
+          test -f frontend/dist/index.html
+          ls -lh frontend/dist
+          du -sh frontend/dist
+
+      - name: Authenticate to AWS using OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: '703002395382'
+          role-session-name: conduit-frontend-${{ github.run_id }}
+
+      - name: Verify AWS identity
+        run: |
+          aws sts get-caller-identity \
+            --query '{Account:Account,Arn:Arn}' \
+            --output table
+
+      - name: Preview or deploy frontend
+        env:
+          FRONTEND_BUCKET: ${{ vars.FRONTEND_BUCKET }}
+          CLOUDFRONT_ID: ${{ vars.CLOUDFRONT_ID }}
+          DEPLOY_ENABLED: ${{ vars.FRONTEND_DEPLOY_ENABLED }}
+          AWS_PAGER: ''
+        run: |
+          set -euo pipefail
+
+          if [ "$DEPLOY_ENABLED" != "true" ]; then
+
+            echo "Deployment disabled. Running S3 dry run."
+
+            aws s3 sync \
+              frontend/dist \
+              "s3://$FRONTEND_BUCKET" \
+              --delete \
+              --dryrun
+
+            echo "No S3 objects were modified."
+            exit 0
+          fi
+
+          echo "Deploying frontend to S3."
+
+          aws s3 sync \
+            frontend/dist \
+            "s3://$FRONTEND_BUCKET" \
+            --delete
+
+          echo "Creating CloudFront invalidation."
+
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_ID" \
+            --paths "/*" \
+            --query 'Invalidation.Id' \
+            --output text)
+
+          echo "Invalidation ID: $INVALIDATION_ID"
+
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$CLOUDFRONT_ID" \
+            --id "$INVALIDATION_ID"
+
+          echo "Frontend deployment completed."
+
+      - name: Verify frontend application health
+        env:
+          APPLICATION_URL: ${{ vars.APPLICATION_URL }}
+        run: |
+          curl -fsS \
+            --retry 5 \
+            --max-time 20 \
+            -o /dev/null \
+            -w 'Frontend HTTP status: %{http_code}\n' \
+            "$APPLICATION_URL/"
+
+          echo "Frontend health validation passed."
