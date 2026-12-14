@@ -43,7 +43,8 @@ resource "aws_instance" "app" {
     aws_iam_role_policy_attachment.ec2_ssm,
     aws_iam_role_policy_attachment.ec2_cloudwatch,
     aws_iam_role_policy.ec2_secrets,
-    aws_iam_role_policy.ec2_pipeline_artifacts,
+    aws_iam_role_policy.ec2_ecr_pull,
+    aws_iam_role_policy.ec2_parameters,
     aws_route_table_association.public
   ]
 

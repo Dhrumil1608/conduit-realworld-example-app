@@ -4,8 +4,9 @@ set -euo pipefail
 exec > >(tee -a /var/log/user-data.log) 2>&1
 
 export DEBIAN_FRONTEND=noninteractive
+export NEEDRESTART_MODE=l
 
-echo "===== CONDUIT SERVER BOOTSTRAP ====="
+echo "===== CONDUIT DOCKER SERVER BOOTSTRAP ====="
 
 # Environment metadata.
 mkdir -p /etc/conduit
@@ -19,13 +20,13 @@ EOF
 chmod 644 /etc/conduit/conduit.env
 source /etc/conduit/conduit.env
 
-# Wait for internet connectivity and package repositories.
+# Wait for network connectivity.
 echo "===== WAITING FOR NETWORK CONNECTIVITY ====="
 
 network_ready=false
 
 for attempt in $(seq 1 30); do
-  echo "Package repository connectivity attempt $attempt of 30"
+  echo "Network connectivity attempt $attempt of 30"
 
   if apt-get \
     -o Acquire::Retries=1 \
@@ -48,20 +49,18 @@ fi
 
 echo "===== NETWORK CONNECTIVITY CONFIRMED ====="
 
-# Operating system dependencies.
-
+# Install operating system dependencies.
 apt-get install -y \
   ca-certificates \
   curl \
-  wget \
   unzip \
   jq \
   nginx \
-  ruby-full \
-  postgresql-client \
-  build-essential
+  postgresql-client
 
 # Configure persistent swap.
+echo "===== CONFIGURE SWAP ====="
+
 if [ ! -f /swapfile ]; then
   fallocate -l 2G /swapfile
   chmod 600 /swapfile
@@ -76,34 +75,63 @@ if ! grep -q '^/swapfile ' /etc/fstab; then
   echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 
-# Install Node.js 22.
-curl -fsSL https://deb.nodesource.com/setup_22.x \
-  -o /tmp/nodesource-setup.sh
-
-bash /tmp/nodesource-setup.sh
-
-apt-get install -y nodejs
-
 # Install AWS CLI v2.
+echo "===== INSTALL AWS CLI ====="
+
 if ! command -v aws >/dev/null 2>&1; then
-  curl -fsSL \
+  curl -fsSL --retry 3 \
     https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip \
     -o /tmp/awscliv2.zip
 
   unzip -q /tmp/awscliv2.zip -d /tmp/awscli-install
 
   /tmp/awscli-install/aws/install
+
+  rm -rf /tmp/awscli-install /tmp/awscliv2.zip
 fi
 
-# Install PM2.
-npm install -g pm2@7.1.2
+# Configure Docker package repository.
+echo "===== CONFIGURE DOCKER REPOSITORY ====="
 
-# Create application directories.
-install -d -o ubuntu -g ubuntu -m 0755 /opt/conduit
-install -d -o ubuntu -g ubuntu -m 0755 /opt/conduit/app
-install -d -o ubuntu -g ubuntu -m 0755 /var/log/conduit
+install -m 0755 -d /etc/apt/keyrings
+
+curl -fsSL --retry 3 \
+  https://download.docker.com/linux/ubuntu/gpg \
+  -o /etc/apt/keyrings/docker.asc
+
+chmod a+r /etc/apt/keyrings/docker.asc
+
+. /etc/os-release
+
+cat > /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $${UBUNTU_CODENAME:-$VERSION_CODENAME}
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+apt-get update
+
+# Install Docker Engine.
+echo "===== INSTALL DOCKER ENGINE ====="
+
+apt-get install -y \
+  docker-ce \
+  docker-ce-cli \
+  containerd.io
+
+systemctl enable --now containerd
+systemctl enable --now docker
+
+# Configure application directories.
+install -d -o root -g root -m 0755 /opt/conduit
+install -d -o root -g root -m 0755 /var/log/conduit
 
 # Configure Nginx reverse proxy.
+echo "===== CONFIGURE NGINX ====="
+
 cat > /etc/nginx/sites-available/conduit <<'EOF'
 server {
     listen 80 default_server;
@@ -140,28 +168,8 @@ nginx -t
 systemctl enable nginx
 systemctl restart nginx
 
-# Configure PM2 startup under ubuntu.
-pm2 startup systemd -u ubuntu --hp /home/ubuntu
-
-sudo -u ubuntu -H env \
-  PM2_HOME=/home/ubuntu/.pm2 \
-  pm2 save --force
-
-systemctl enable pm2-ubuntu
-
-# Install AWS CodeDeploy agent.
-wget -q \
-  "https://aws-codedeploy-$${AWS_REGION}.s3.$${AWS_REGION}.amazonaws.com/latest/install" \
-  -O /tmp/codedeploy-install
-
-chmod +x /tmp/codedeploy-install
-
-/tmp/codedeploy-install auto
-
-systemctl enable codedeploy-agent
-systemctl start codedeploy-agent
-
-# Install and configure the CloudWatch Agent.
+# Install CloudWatch Agent.
+echo "===== CONFIGURE CLOUDWATCH MONITORING ====="
 
 if ! dpkg-query -W amazon-cloudwatch-agent >/dev/null 2>&1; then
   curl -fsSL --retry 3 \
@@ -169,6 +177,8 @@ if ! dpkg-query -W amazon-cloudwatch-agent >/dev/null 2>&1; then
     -o /tmp/amazon-cloudwatch-agent.deb
 
   dpkg -i /tmp/amazon-cloudwatch-agent.deb
+
+  rm -f /tmp/amazon-cloudwatch-agent.deb
 fi
 
 cat > /opt/aws/amazon-cloudwatch-agent/etc/conduit-config.json <<'CWEOF'
@@ -183,24 +193,36 @@ CWEOF
 
 systemctl enable amazon-cloudwatch-agent
 
-# Final software validation.
-node --version
-npm --version
+# Validate Systems Manager Agent.
+echo "===== VALIDATE SSM AGENT ====="
+
+if systemctl is-active --quiet snap.amazon-ssm-agent.amazon-ssm-agent.service; then
+  echo "SSM Agent snap service is active."
+elif systemctl is-active --quiet amazon-ssm-agent.service; then
+  echo "SSM Agent service is active."
+else
+  echo "ERROR: SSM Agent is not active."
+  exit 1
+fi
+
+# Final software and service validation.
+echo "===== FINAL SOFTWARE VALIDATION ====="
+
+docker --version
 aws --version
 jq --version
 psql --version
 nginx -v
 
-# Validate installed services.
+systemctl is-active docker
+systemctl is-active containerd
 systemctl is-active nginx
-systemctl is-active codedeploy-agent
 systemctl is-active amazon-cloudwatch-agent
 
-# Validate PM2 startup configuration.
-pm2 --version
-systemctl is-enabled pm2-ubuntu
+systemctl is-enabled docker
 
-# Validate local Nginx health endpoint.
 curl -fsS http://127.0.0.1/health
+echo
 
-echo "===== CONDUIT BOOTSTRAP COMPLETED ====="
+echo "===== CONDUIT DOCKER BOOTSTRAP COMPLETED ====="
+echo "Server ready for GitHub Actions deployment through SSM."
