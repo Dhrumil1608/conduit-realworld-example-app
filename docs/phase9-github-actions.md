@@ -351,3 +351,99 @@ infrastructure cleanup were validated successfully.
 Production support was configured with deployment safeguards
 and remains disabled pending further security review and
 explicit provisioning approval.
+
+
+## 17. Final Post-Merge Validation
+
+Final validation was completed on December 15, 2026,
+following the successful merge of pull request #28
+into the develop branch.
+
+### Release Information
+
+- Merge commit: `4d5294a0e4662a8a01c47f1f937b29fdfeebe097`
+- Backend GitHub Actions run: `49476014541`
+- Frontend GitHub Actions run: `49476014531`
+- Backend workflow status: Succeeded
+- Frontend workflow status: Succeeded
+- Trigger: Automatic push to develop
+- Deployment environment: dev
+
+Both workflows completed successfully after the retirement
+of the legacy AWS CI/CD infrastructure.
+
+### Final Docker Deployment
+
+- Container name: conduit-api
+- Container health: healthy
+- Restart policy: unless-stopped
+- Runtime user: node (UID 1000)
+- Backend port: 127.0.0.1:3001
+- Previous release retained as conduit-api-rollback
+- Docker service: active
+- Nginx service: active
+- CloudWatch agent: active
+- Failed system services: 0
+
+The active Docker container was verified against the
+merged GitHub commit.
+
+### Final ECR Image
+
+- Repository: conduit-realworld-dev-backend
+- Image tag: `4d5294a0e4662a8a01c47f1f937b29fdfeebe097`
+- Image digest: `sha256:f522168d36e3ea3d12126741f6b3dcd1df9e276f73385ed495620727a129a600`
+- Image size: 98,328,331 bytes
+- Scan status: COMPLETE
+
+| Severity | Findings |
+|---|---:|
+| Critical | 0 reported |
+| High | 5 |
+| Medium | 2 |
+| Undefined | 2 |
+
+The remaining HIGH findings are associated with the
+base operating system packages perl and util-linux.
+
+These findings remain outstanding and require further
+review and remediation before production deployment.
+
+### Final Infrastructure and Application Validation
+
+| Validation | Result |
+|---|---|
+| Terraform workspace | dev |
+| Terraform configuration | Valid |
+| Terraform plan | No changes |
+| Terraform plan exit code | 0 |
+| Frontend availability | HTTP 200 |
+| Backend API | Healthy |
+| Legacy CI/CD resources retired | 24 |
+| Development deployment | Enabled |
+| Production deployment | Disabled |
+
+### Final Validation Evidence
+
+1. [GitHub Actions deployment](../screenshots/phase9-final-github-actions-deployment.png)
+2. [ECR image and vulnerability scan](../screenshots/phase9-final-ecr-scan.png)
+3. [Live Docker container validation](../screenshots/phase9-final-container-validation.png)
+4. [Terraform zero-drift validation](../screenshots/phase9-terraform-no-changes.png)
+
+### Completion Status
+
+Phase 9 is complete for the development environment.
+
+GitHub Actions has successfully replaced AWS CodePipeline,
+CodeBuild and CodeDeploy. The backend is deployed through
+Amazon ECR, AWS Systems Manager and Docker, while the
+frontend is deployed through Amazon S3 and CloudFront.
+
+The existing application infrastructure remains healthy,
+with no Terraform configuration drift detected.
+
+Production deployment remains disabled. Outstanding image
+vulnerabilities and fresh-instance bootstrap testing remain
+documented limitations. Container rollback does not reverse
+database migrations, and single-instance deployment can
+involve temporary downtime.
