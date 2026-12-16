@@ -20,9 +20,9 @@ resource "aws_secretsmanager_secret_version" "db" {
 
   secret_string = jsonencode({
     username = var.db_username
-    password = random_password.db.result
-    host     = aws_db_instance.main.address
-    port     = aws_db_instance.main.port
+    password = module.database.db_password
+    host     = module.database.db_endpoint
+    port     = module.database.db_port
     dbname   = var.db_name
   })
 }

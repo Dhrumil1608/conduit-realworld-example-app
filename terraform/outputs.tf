@@ -41,7 +41,7 @@ output "rds_security_group_id" {
 
 output "rds_db_subnet_group_name" {
   description = "DB subnet group name for the PostgreSQL database"
-  value       = aws_db_subnet_group.main.name
+  value       = module.database.db_subnet_group_name
 }
 
 output "ec2_iam_role_name" {
@@ -56,17 +56,17 @@ output "ec2_instance_profile_name" {
 
 output "db_identifier" {
   description = "RDS PostgreSQL database identifier"
-  value       = aws_db_instance.main.identifier
+  value       = module.database.db_identifier
 }
 
 output "db_endpoint" {
   description = "RDS PostgreSQL endpoint"
-  value       = aws_db_instance.main.address
+  value       = module.database.db_endpoint
 }
 
 output "db_port" {
   description = "RDS PostgreSQL port"
-  value       = aws_db_instance.main.port
+  value       = module.database.db_port
 }
 
 output "instance_id" {

@@ -8,7 +8,7 @@ resource "random_password" "db" {
 
 # Custom PostgreSQL parameter group.
 resource "aws_db_parameter_group" "postgres" {
-  name   = "${local.common_name}-pg"
+  name   = "${var.common_name}-pg"
   family = var.db_parameter_family
 
   parameter {
@@ -18,13 +18,13 @@ resource "aws_db_parameter_group" "postgres" {
   }
 
   tags = {
-    Name = "${local.common_name}-pg"
+    Name = "${var.common_name}-pg"
   }
 }
 
 # PostgreSQL database instance.
 resource "aws_db_instance" "main" {
-  identifier     = "${local.common_name}-db"
+  identifier     = "${var.common_name}-db"
   engine         = "postgres"
   engine_version = var.db_engine_version
   instance_class = var.db_instance_class
@@ -38,7 +38,7 @@ resource "aws_db_instance" "main" {
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   parameter_group_name   = aws_db_parameter_group.postgres.name
-  vpc_security_group_ids = [module.security_groups.rds_security_group_id]
+  vpc_security_group_ids = [var.rds_security_group_id]
 
   publicly_accessible = false
   multi_az            = false
@@ -48,11 +48,11 @@ resource "aws_db_instance" "main" {
   deletion_protection = var.db_deletion_protection
   skip_final_snapshot = var.db_skip_final_snapshot
 
-  final_snapshot_identifier = "${local.common_name}-db-final"
+  final_snapshot_identifier = "${var.common_name}-db-final"
 
   apply_immediately = true
 
   tags = {
-    Name = "${local.common_name}-db"
+    Name = "${var.common_name}-db"
   }
 }

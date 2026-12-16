@@ -78,3 +78,25 @@ moved {
   from = aws_eip.app
   to   = module.compute.aws_eip.app
 }
+
+# Database module state migration.
+
+moved {
+  from = aws_db_instance.main
+  to   = module.database.aws_db_instance.main
+}
+
+moved {
+  from = aws_db_subnet_group.main
+  to   = module.database.aws_db_subnet_group.main
+}
+
+moved {
+  from = aws_db_parameter_group.postgres
+  to   = module.database.aws_db_parameter_group.postgres
+}
+
+moved {
+  from = random_password.db
+  to   = module.database.random_password.db
+}

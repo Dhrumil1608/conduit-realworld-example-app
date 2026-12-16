@@ -22,17 +22,17 @@ locals {
     },
     {
       title   = "RDS CPU Utilization"
-      metrics = [["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", aws_db_instance.main.identifier]]
+      metrics = [["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", module.database.db_identifier]]
       stat    = "Average"
     },
     {
       title   = "RDS Database Connections"
-      metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", aws_db_instance.main.identifier]]
+      metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", module.database.db_identifier]]
       stat    = "Average"
     },
     {
       title   = "RDS Free Storage Space"
-      metrics = [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", aws_db_instance.main.identifier]]
+      metrics = [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", module.database.db_identifier]]
       stat    = "Average"
     }
   ]
