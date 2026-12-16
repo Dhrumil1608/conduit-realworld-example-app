@@ -39,3 +39,20 @@ moved {
   from = aws_route_table_association.private
   to   = module.networking.aws_route_table_association.private
 }
+
+# Phase 10 - Security groups module migration.
+
+moved {
+  from = aws_security_group.ec2
+  to   = module.security_groups.aws_security_group.ec2
+}
+
+moved {
+  from = aws_security_group.rds
+  to   = module.security_groups.aws_security_group.rds
+}
+
+moved {
+  from = data.aws_ec2_managed_prefix_list.cloudfront_origin_facing
+  to   = module.security_groups.data.aws_ec2_managed_prefix_list.cloudfront_origin_facing
+}

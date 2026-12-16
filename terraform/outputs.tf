@@ -31,12 +31,12 @@ output "private_route_table_id" {
 
 output "ec2_security_group_id" {
   description = "Security group ID for the application EC2 instance"
-  value       = aws_security_group.ec2.id
+  value       = module.security_groups.ec2_security_group_id
 }
 
 output "rds_security_group_id" {
   description = "Security group ID for the PostgreSQL RDS database"
-  value       = aws_security_group.rds.id
+  value       = module.security_groups.rds_security_group_id
 }
 
 output "rds_db_subnet_group_name" {

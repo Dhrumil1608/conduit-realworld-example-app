@@ -35,7 +35,7 @@ resource "aws_instance" "app" {
   ami                    = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   subnet_id              = module.networking.public_subnet_ids[0]
-  vpc_security_group_ids = [aws_security_group.ec2.id]
+  vpc_security_group_ids = [module.security_groups.ec2_security_group_id]
   key_name               = aws_key_pair.app.key_name
 
   iam_instance_profile = aws_iam_instance_profile.ec2.name

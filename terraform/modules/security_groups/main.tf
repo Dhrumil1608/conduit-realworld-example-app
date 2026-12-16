@@ -8,9 +8,9 @@ data "aws_ec2_managed_prefix_list" "cloudfront_origin_facing" {
 
 # Security group for the Conduit application EC2 instance.
 resource "aws_security_group" "ec2" {
-  name        = "${local.common_name}-ec2-sg"
+  name        = "${var.common_name}-ec2-sg"
   description = "Security group for the Conduit application EC2 instance"
-  vpc_id      = module.networking.vpc_id
+  vpc_id      = var.vpc_id
 
   ingress {
     description = "SSH access from the administrator public IP"
@@ -37,15 +37,15 @@ resource "aws_security_group" "ec2" {
   }
 
   tags = {
-    Name = "${local.common_name}-ec2-sg"
+    Name = "${var.common_name}-ec2-sg"
   }
 }
 
 # Security group for the PostgreSQL RDS database.
 resource "aws_security_group" "rds" {
-  name        = "${local.common_name}-rds-sg"
+  name        = "${var.common_name}-rds-sg"
   description = "Security group for the Conduit PostgreSQL database"
-  vpc_id      = module.networking.vpc_id
+  vpc_id      = var.vpc_id
 
   ingress {
     description     = "PostgreSQL access only from the application EC2 security group"
@@ -56,6 +56,6 @@ resource "aws_security_group" "rds" {
   }
 
   tags = {
-    Name = "${local.common_name}-rds-sg"
+    Name = "${var.common_name}-rds-sg"
   }
 }
