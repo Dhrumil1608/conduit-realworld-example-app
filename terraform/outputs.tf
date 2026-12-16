@@ -1,32 +1,32 @@
 
 output "vpc_id" {
   description = "ID of the Conduit VPC"
-  value       = aws_vpc.main.id
+  value       = module.networking.vpc_id
 }
 
 output "public_subnet_ids" {
   description = "IDs of the public subnets"
-  value       = aws_subnet.public[*].id
+  value       = module.networking.public_subnet_ids
 }
 
 output "private_subnet_ids" {
   description = "IDs of the private subnets"
-  value       = aws_subnet.private[*].id
+  value       = module.networking.private_subnet_ids
 }
 
 output "internet_gateway_id" {
   description = "ID of the Internet Gateway"
-  value       = aws_internet_gateway.main.id
+  value       = module.networking.internet_gateway_id
 }
 
 output "public_route_table_id" {
   description = "ID of the public route table"
-  value       = aws_route_table.public.id
+  value       = module.networking.public_route_table_id
 }
 
 output "private_route_table_id" {
   description = "ID of the private route table"
-  value       = aws_route_table.private.id
+  value       = module.networking.private_route_table_id
 }
 
 output "ec2_security_group_id" {

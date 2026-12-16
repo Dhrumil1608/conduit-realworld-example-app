@@ -5,7 +5,7 @@ resource "aws_vpc" "main" {
   enable_dns_hostnames = true
 
   tags = {
-    Name = "${local.common_name}-vpc"
+    Name = "${var.common_name}-vpc"
   }
 }
 
@@ -13,7 +13,7 @@ resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = "${local.common_name}-igw"
+    Name = "${var.common_name}-igw"
   }
 }
 
@@ -26,7 +26,7 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = false
 
   tags = {
-    Name = "${local.common_name}-public-${count.index + 1}"
+    Name = "${var.common_name}-public-${count.index + 1}"
     Tier = "Public"
   }
 }
@@ -39,7 +39,7 @@ resource "aws_subnet" "private" {
   availability_zone = var.availability_zones[count.index]
 
   tags = {
-    Name = "${local.common_name}-private-${count.index + 1}"
+    Name = "${var.common_name}-private-${count.index + 1}"
     Tier = "Private"
   }
 }
@@ -53,7 +53,7 @@ resource "aws_route_table" "public" {
   }
 
   tags = {
-    Name = "${local.common_name}-public-rt"
+    Name = "${var.common_name}-public-rt"
   }
 }
 
@@ -68,7 +68,7 @@ resource "aws_route_table" "private" {
   vpc_id = aws_vpc.main.id
 
   tags = {
-    Name = "${local.common_name}-private-rt"
+    Name = "${var.common_name}-private-rt"
   }
 }
 

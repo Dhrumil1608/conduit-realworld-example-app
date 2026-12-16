@@ -34,7 +34,7 @@ data "aws_ami" "ubuntu" {
 resource "aws_instance" "app" {
   ami                    = var.ami_id != null ? var.ami_id : data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
-  subnet_id              = aws_subnet.public[0].id
+  subnet_id              = module.networking.public_subnet_ids[0]
   vpc_security_group_ids = [aws_security_group.ec2.id]
   key_name               = aws_key_pair.app.key_name
 
@@ -45,7 +45,7 @@ resource "aws_instance" "app" {
     aws_iam_role_policy.ec2_secrets,
     aws_iam_role_policy.ec2_ecr_pull,
     aws_iam_role_policy.ec2_parameters,
-    aws_route_table_association.public
+    module.networking
   ]
 
   metadata_options {
