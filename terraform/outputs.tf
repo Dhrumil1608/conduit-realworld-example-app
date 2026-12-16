@@ -91,17 +91,17 @@ output "ec2_key_pair_name" {
 
 output "frontend_bucket" {
   description = "Name of the private frontend S3 bucket"
-  value       = aws_s3_bucket.frontend.bucket
+  value       = module.frontend.frontend_bucket
 }
 
 output "cloudfront_id" {
   description = "ID of the CloudFront distribution"
-  value       = aws_cloudfront_distribution.main.id
+  value       = module.frontend.cloudfront_id
 }
 
 output "cloudfront_url" {
   description = "HTTPS URL of the CloudFront distribution"
-  value       = "https://${aws_cloudfront_distribution.main.domain_name}"
+  value       = "https://${module.frontend.cloudfront_domain_name}"
 }
 
 output "db_secret_name" {

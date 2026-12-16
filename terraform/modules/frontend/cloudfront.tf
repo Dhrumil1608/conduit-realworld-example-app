@@ -1,7 +1,7 @@
 
 # CloudFront Origin Access Control for the private frontend bucket.
 resource "aws_cloudfront_origin_access_control" "frontend" {
-  name                              = "${local.common_name}-frontend-oac"
+  name                              = "${var.common_name}-frontend-oac"
   description                       = "OAC for the private Conduit frontend S3 bucket"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
@@ -12,7 +12,7 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 resource "aws_cloudfront_distribution" "main" {
   enabled             = true
   is_ipv6_enabled     = true
-  comment             = "${local.common_name} frontend and API distribution"
+  comment             = "${var.common_name} frontend and API distribution"
   price_class         = "PriceClass_200"
   default_root_object = "index.html"
 
@@ -28,8 +28,8 @@ resource "aws_cloudfront_distribution" "main" {
 
   # Origin 2: EC2 instance for backend API requests.
   origin {
-    domain_name                 = module.compute.eip_public_dns
-    origin_id                   = "EC2-${local.common_name}-api"
+    domain_name                 = var.backend_origin_dns
+    origin_id                   = "EC2-${var.common_name}-api"
     connection_attempts         = 3
     connection_timeout          = 10
     response_completion_timeout = 0
@@ -60,7 +60,7 @@ resource "aws_cloudfront_distribution" "main" {
   # API behavior: route /api/* to EC2 without caching.
   ordered_cache_behavior {
     path_pattern           = "/api/*"
-    target_origin_id       = "EC2-${local.common_name}-api"
+    target_origin_id       = "EC2-${var.common_name}-api"
     viewer_protocol_policy = "redirect-to-https"
 
     allowed_methods = [
@@ -93,8 +93,8 @@ resource "aws_cloudfront_distribution" "main" {
     }
   }
 
-  tags = merge(local.common_tags, {
-    Name = "${local.common_name}-cloudfront"
+  tags = merge(var.common_tags, {
+    Name = "${var.common_name}-cloudfront"
   })
 }
 

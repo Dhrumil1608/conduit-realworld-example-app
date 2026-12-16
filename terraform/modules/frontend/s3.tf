@@ -1,13 +1,11 @@
 
-# Retrieve the current AWS account ID for a globally unique bucket name.
-data "aws_caller_identity" "current" {}
 
 # Private S3 bucket for the Conduit React frontend.
 resource "aws_s3_bucket" "frontend" {
-  bucket = "${local.common_name}-frontend-${data.aws_caller_identity.current.account_id}"
+  bucket = "${var.common_name}-frontend-${var.account_id}"
 
-  tags = merge(local.common_tags, {
-    Name = "${local.common_name}-frontend"
+  tags = merge(var.common_tags, {
+    Name = "${var.common_name}-frontend"
   })
 }
 

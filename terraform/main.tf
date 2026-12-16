@@ -69,3 +69,12 @@ module "database" {
   db_deletion_protection   = var.db_deletion_protection
   db_skip_final_snapshot   = var.db_skip_final_snapshot
 }
+
+module "frontend" {
+  source = "./modules/frontend"
+
+  common_name        = local.common_name
+  common_tags        = local.common_tags
+  account_id         = data.aws_caller_identity.current.account_id
+  backend_origin_dns = module.compute.eip_public_dns
+}

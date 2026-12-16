@@ -127,7 +127,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      aws_s3_bucket.frontend.arn
+      module.frontend.frontend_bucket_arn
     ]
   }
 
@@ -142,7 +142,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      "${aws_s3_bucket.frontend.arn}/*"
+      "${module.frontend.frontend_bucket_arn}/*"
     ]
   }
 
@@ -156,7 +156,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      aws_cloudfront_distribution.main.arn
+      module.frontend.cloudfront_arn
     ]
   }
 }

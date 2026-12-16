@@ -100,3 +100,55 @@ moved {
   from = random_password.db
   to   = module.database.random_password.db
 }
+
+# Frontend module state migration.
+
+moved {
+  from = aws_s3_bucket.frontend
+  to   = module.frontend.aws_s3_bucket.frontend
+}
+
+moved {
+  from = aws_s3_bucket_public_access_block.frontend
+  to   = module.frontend.aws_s3_bucket_public_access_block.frontend
+}
+
+moved {
+  from = aws_s3_bucket_ownership_controls.frontend
+  to   = module.frontend.aws_s3_bucket_ownership_controls.frontend
+}
+
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.frontend
+  to   = module.frontend.aws_s3_bucket_server_side_encryption_configuration.frontend
+}
+
+moved {
+  from = aws_s3_bucket_policy.frontend
+  to   = module.frontend.aws_s3_bucket_policy.frontend
+}
+
+moved {
+  from = aws_cloudfront_origin_access_control.frontend
+  to   = module.frontend.aws_cloudfront_origin_access_control.frontend
+}
+
+moved {
+  from = aws_cloudfront_distribution.main
+  to   = module.frontend.aws_cloudfront_distribution.main
+}
+
+moved {
+  from = data.aws_cloudfront_cache_policy.caching_optimized
+  to   = module.frontend.data.aws_cloudfront_cache_policy.caching_optimized
+}
+
+moved {
+  from = data.aws_cloudfront_cache_policy.caching_disabled
+  to   = module.frontend.data.aws_cloudfront_cache_policy.caching_disabled
+}
+
+moved {
+  from = data.aws_cloudfront_origin_request_policy.all_viewer_except_host_header
+  to   = module.frontend.data.aws_cloudfront_origin_request_policy.all_viewer_except_host_header
+}
