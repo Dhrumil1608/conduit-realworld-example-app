@@ -71,22 +71,22 @@ output "db_port" {
 
 output "instance_id" {
   description = "ID of the Conduit application EC2 instance"
-  value       = aws_instance.app.id
+  value       = module.compute.instance_id
 }
 
 output "elastic_ip" {
   description = "Static public IPv4 address of the EC2 instance"
-  value       = aws_eip.app.public_ip
+  value       = module.compute.elastic_ip
 }
 
 output "instance_public_dns" {
   description = "Public DNS name of the EC2 instance"
-  value       = aws_instance.app.public_dns
+  value       = module.compute.instance_public_dns
 }
 
 output "ec2_key_pair_name" {
   description = "AWS key pair name attached to the EC2 instance"
-  value       = aws_key_pair.app.key_name
+  value       = module.compute.key_pair_name
 }
 
 output "frontend_bucket" {

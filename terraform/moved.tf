@@ -56,3 +56,25 @@ moved {
   from = data.aws_ec2_managed_prefix_list.cloudfront_origin_facing
   to   = module.security_groups.data.aws_ec2_managed_prefix_list.cloudfront_origin_facing
 }
+
+# Compute module state migration.
+
+moved {
+  from = aws_key_pair.app
+  to   = module.compute.aws_key_pair.app
+}
+
+moved {
+  from = data.aws_ami.ubuntu
+  to   = module.compute.data.aws_ami.ubuntu
+}
+
+moved {
+  from = aws_instance.app
+  to   = module.compute.aws_instance.app
+}
+
+moved {
+  from = aws_eip.app
+  to   = module.compute.aws_eip.app
+}

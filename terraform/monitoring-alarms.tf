@@ -11,7 +11,7 @@ resource "aws_cloudwatch_metric_alarm" "ec2_cpu" {
   metric_name = "CPUUtilization"
 
   dimensions = {
-    InstanceId = aws_instance.app.id
+    InstanceId = module.compute.instance_id
   }
 
   alarm_actions      = [aws_sns_topic.alerts.arn]
@@ -32,7 +32,7 @@ resource "aws_cloudwatch_metric_alarm" "ec2_memory" {
   metric_name = "mem_used_percent"
 
   dimensions = {
-    InstanceId = aws_instance.app.id
+    InstanceId = module.compute.instance_id
   }
 
   alarm_actions      = [aws_sns_topic.alerts.arn]

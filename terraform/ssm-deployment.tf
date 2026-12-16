@@ -71,7 +71,7 @@ data "aws_iam_policy_document" "github_actions_ssm" {
 
     resources = [
       aws_ssm_document.deploy_container.arn,
-      aws_instance.app.arn
+      module.compute.instance_arn
     ]
   }
 

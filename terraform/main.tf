@@ -15,3 +15,37 @@ module "security_groups" {
   vpc_id           = module.networking.vpc_id
   ssh_allowed_cidr = var.ssh_allowed_cidr
 }
+
+module "compute" {
+  source = "./modules/compute"
+
+  common_name         = local.common_name
+  project_name        = var.project_name
+  environment         = local.environment
+  aws_region          = var.aws_region
+  ssh_public_key_path = var.ssh_public_key_path
+
+  ami_owner_id        = var.ami_owner_id
+  ami_name_filter     = var.ami_name_filter
+  ami_id              = var.ami_id
+  instance_type       = var.instance_type
+  root_volume_size_gb = var.root_volume_size_gb
+
+  public_subnet_id      = module.networking.public_subnet_ids[0]
+  ec2_security_group_id = module.security_groups.ec2_security_group_id
+  instance_profile_name = aws_iam_instance_profile.ec2.name
+
+  log_group_names = {
+    for key, group in aws_cloudwatch_log_group.monitoring :
+    key => group.name
+  }
+
+  depends_on = [
+    aws_iam_role_policy_attachment.ec2_ssm,
+    aws_iam_role_policy_attachment.ec2_cloudwatch,
+    aws_iam_role_policy.ec2_secrets,
+    aws_iam_role_policy.ec2_ecr_pull,
+    aws_iam_role_policy.ec2_parameters,
+    module.networking
+  ]
+}

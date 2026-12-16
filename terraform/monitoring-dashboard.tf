@@ -2,17 +2,17 @@ locals {
   dashboard_metrics = [
     {
       title   = "EC2 CPU Utilization"
-      metrics = [["AWS/EC2", "CPUUtilization", "InstanceId", aws_instance.app.id]]
+      metrics = [["AWS/EC2", "CPUUtilization", "InstanceId", module.compute.instance_id]]
       stat    = "Average"
     },
     {
       title   = "EC2 Memory Utilization"
-      metrics = [["CWAgent", "mem_used_percent", "InstanceId", aws_instance.app.id]]
+      metrics = [["CWAgent", "mem_used_percent", "InstanceId", module.compute.instance_id]]
       stat    = "Average"
     },
     {
       title   = "EC2 Disk Utilization"
-      metrics = [["CWAgent", "disk_used_percent", "InstanceId", aws_instance.app.id]]
+      metrics = [["CWAgent", "disk_used_percent", "InstanceId", module.compute.instance_id]]
       stat    = "Average"
     },
     {

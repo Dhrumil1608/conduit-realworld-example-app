@@ -28,7 +28,7 @@ resource "aws_cloudfront_distribution" "main" {
 
   # Origin 2: EC2 instance for backend API requests.
   origin {
-    domain_name                 = aws_eip.app.public_dns
+    domain_name                 = module.compute.eip_public_dns
     origin_id                   = "EC2-${local.common_name}-api"
     connection_attempts         = 3
     connection_timeout          = 10
