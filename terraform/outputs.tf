@@ -1,115 +1,135 @@
 
 output "vpc_id" {
   description = "ID of the Conduit VPC"
-  value       = aws_vpc.main.id
+  value       = module.networking.vpc_id
 }
 
 output "public_subnet_ids" {
   description = "IDs of the public subnets"
-  value       = aws_subnet.public[*].id
+  value       = module.networking.public_subnet_ids
 }
 
 output "private_subnet_ids" {
   description = "IDs of the private subnets"
-  value       = aws_subnet.private[*].id
+  value       = module.networking.private_subnet_ids
 }
 
 output "internet_gateway_id" {
   description = "ID of the Internet Gateway"
-  value       = aws_internet_gateway.main.id
+  value       = module.networking.internet_gateway_id
 }
 
 output "public_route_table_id" {
   description = "ID of the public route table"
-  value       = aws_route_table.public.id
+  value       = module.networking.public_route_table_id
 }
 
 output "private_route_table_id" {
   description = "ID of the private route table"
-  value       = aws_route_table.private.id
+  value       = module.networking.private_route_table_id
 }
 
 output "ec2_security_group_id" {
   description = "Security group ID for the application EC2 instance"
-  value       = aws_security_group.ec2.id
+  value       = module.security_groups.ec2_security_group_id
 }
 
 output "rds_security_group_id" {
   description = "Security group ID for the PostgreSQL RDS database"
-  value       = aws_security_group.rds.id
+  value       = module.security_groups.rds_security_group_id
 }
 
 output "rds_db_subnet_group_name" {
   description = "DB subnet group name for the PostgreSQL database"
-  value       = aws_db_subnet_group.main.name
+  value       = module.database.db_subnet_group_name
 }
 
 output "ec2_iam_role_name" {
   description = "IAM role assigned to the Conduit EC2 instance"
-  value       = aws_iam_role.ec2.name
+  value       = module.iam.role_name
 }
 
 output "ec2_instance_profile_name" {
   description = "Instance profile attached to the Conduit EC2 instance"
-  value       = aws_iam_instance_profile.ec2.name
+  value       = module.iam.instance_profile_name
 }
 
 output "db_identifier" {
   description = "RDS PostgreSQL database identifier"
-  value       = aws_db_instance.main.identifier
+  value       = module.database.db_identifier
 }
 
 output "db_endpoint" {
   description = "RDS PostgreSQL endpoint"
-  value       = aws_db_instance.main.address
+  value       = module.database.db_endpoint
 }
 
 output "db_port" {
   description = "RDS PostgreSQL port"
-  value       = aws_db_instance.main.port
+  value       = module.database.db_port
 }
 
 output "instance_id" {
   description = "ID of the Conduit application EC2 instance"
-  value       = aws_instance.app.id
+  value       = module.compute.instance_id
 }
 
 output "elastic_ip" {
   description = "Static public IPv4 address of the EC2 instance"
-  value       = aws_eip.app.public_ip
+  value       = module.compute.elastic_ip
 }
 
 output "instance_public_dns" {
   description = "Public DNS name of the EC2 instance"
-  value       = aws_instance.app.public_dns
+  value       = module.compute.instance_public_dns
 }
 
 output "ec2_key_pair_name" {
   description = "AWS key pair name attached to the EC2 instance"
-  value       = aws_key_pair.app.key_name
+  value       = module.compute.key_pair_name
 }
 
 output "frontend_bucket" {
   description = "Name of the private frontend S3 bucket"
-  value       = aws_s3_bucket.frontend.bucket
+  value       = module.frontend.frontend_bucket
 }
 
 output "cloudfront_id" {
   description = "ID of the CloudFront distribution"
-  value       = aws_cloudfront_distribution.main.id
+  value       = module.frontend.cloudfront_id
 }
 
 output "cloudfront_url" {
   description = "HTTPS URL of the CloudFront distribution"
-  value       = "https://${aws_cloudfront_distribution.main.domain_name}"
+  value       = "https://${module.frontend.cloudfront_domain_name}"
 }
 
 output "db_secret_name" {
   description = "Name of the database credentials secret"
-  value       = aws_secretsmanager_secret.db.name
+  value       = module.configuration.db_secret_name
 }
 
 output "app_secret_name" {
   description = "Name of the application JWT secret"
-  value       = aws_secretsmanager_secret.app.name
+  value       = module.configuration.app_secret_name
+}
+
+output "backend_ecr_repository_url" {
+  description = "Private ECR repository URL for the backend image"
+  value       = module.ecr.repository_url
+}
+
+output "github_actions_role_arn" {
+  description = "IAM role assumed by GitHub Actions using OIDC"
+  value       = module.github_actions.github_actions_role_arn
+}
+
+output "github_oidc_provider_arn" {
+  description = "Account-level GitHub OIDC provider ARN"
+  value       = module.github_actions.github_oidc_provider_arn
+}
+
+output "ssm_deploy_document" {
+  description = "SSM document used for backend container deployment"
+  value       = module.github_actions.ssm_deploy_document
 }
