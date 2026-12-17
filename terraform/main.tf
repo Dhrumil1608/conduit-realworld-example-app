@@ -112,3 +112,24 @@ module "configuration" {
 
   app_parameters = var.app_parameters
 }
+
+module "github_actions" {
+  source = "./modules/github_actions"
+
+  common_name              = local.common_name
+  project_name             = var.project_name
+  environment              = local.environment
+  aws_region               = var.aws_region
+  create_account_resources = var.create_account_resources
+
+  partition  = data.aws_partition.current.partition
+  account_id = data.aws_caller_identity.current.account_id
+
+  ecr_repository_arn  = module.ecr.repository_arn
+  ecr_repository_url  = module.ecr.repository_url
+  frontend_bucket_arn = module.frontend.frontend_bucket_arn
+  cloudfront_arn      = module.frontend.cloudfront_arn
+  instance_arn        = module.compute.instance_arn
+
+  deployment_script_path = "${path.module}/../scripts/deploy-container.sh"
+}

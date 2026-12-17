@@ -6,7 +6,7 @@ locals {
 
   github_oidc_subject_prefix = "repo:Dhrumil1608@318499174/conduit-realworld-example-app@1468708797"
 
-  github_oidc_provider_arn = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${local.github_oidc_host}"
+  github_oidc_provider_arn = "arn:${var.partition}:iam::${var.account_id}:oidc-provider/${local.github_oidc_host}"
 }
 
 # Create the account-level OIDC provider only in the workspace
@@ -59,14 +59,14 @@ data "aws_iam_policy_document" "github_actions_assume_role" {
       variable = "${local.github_oidc_host}:sub"
 
       values = [
-        "${local.github_oidc_subject_prefix}:environment:${local.environment}"
+        "${local.github_oidc_subject_prefix}:environment:${var.environment}"
       ]
     }
   }
 }
 
 resource "aws_iam_role" "github_actions" {
-  name                 = "${local.common_name}-github-actions-role"
+  name                 = "${var.common_name}-github-actions-role"
   description          = "GitHub Actions deployment role for Conduit"
   assume_role_policy   = data.aws_iam_policy_document.github_actions_assume_role.json
   max_session_duration = 3600
@@ -76,7 +76,7 @@ resource "aws_iam_role" "github_actions" {
   ]
 
   tags = {
-    Name = "${local.common_name}-github-actions-role"
+    Name = "${var.common_name}-github-actions-role"
   }
 }
 
@@ -113,7 +113,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      module.ecr.repository_arn
+      var.ecr_repository_arn
     ]
   }
 
@@ -127,7 +127,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      module.frontend.frontend_bucket_arn
+      var.frontend_bucket_arn
     ]
   }
 
@@ -142,7 +142,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      "${module.frontend.frontend_bucket_arn}/*"
+      "${var.frontend_bucket_arn}/*"
     ]
   }
 
@@ -156,23 +156,13 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      module.frontend.cloudfront_arn
+      var.cloudfront_arn
     ]
   }
 }
 
 resource "aws_iam_role_policy" "github_actions" {
-  name   = "${local.common_name}-github-actions-policy"
+  name   = "${var.common_name}-github-actions-policy"
   role   = aws_iam_role.github_actions.id
   policy = data.aws_iam_policy_document.github_actions_permissions.json
-}
-
-output "github_actions_role_arn" {
-  description = "IAM role assumed by GitHub Actions using OIDC"
-  value       = aws_iam_role.github_actions.arn
-}
-
-output "github_oidc_provider_arn" {
-  description = "Account-level GitHub OIDC provider ARN"
-  value       = local.github_oidc_provider_arn
 }

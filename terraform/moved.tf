@@ -253,3 +253,45 @@ moved {
   from = aws_ssm_parameter.app
   to   = module.configuration.aws_ssm_parameter.app
 }
+
+# GitHub Actions module migration
+
+moved {
+  from = aws_iam_openid_connect_provider.github
+  to   = module.github_actions.aws_iam_openid_connect_provider.github
+}
+
+moved {
+  from = aws_iam_role.github_actions
+  to   = module.github_actions.aws_iam_role.github_actions
+}
+
+moved {
+  from = aws_iam_role_policy.github_actions
+  to   = module.github_actions.aws_iam_role_policy.github_actions
+}
+
+moved {
+  from = aws_iam_role_policy.github_actions_ssm
+  to   = module.github_actions.aws_iam_role_policy.github_actions_ssm
+}
+
+moved {
+  from = aws_ssm_document.deploy_container
+  to   = module.github_actions.aws_ssm_document.deploy_container
+}
+
+moved {
+  from = data.aws_iam_policy_document.github_actions_assume_role
+  to   = module.github_actions.data.aws_iam_policy_document.github_actions_assume_role
+}
+
+moved {
+  from = data.aws_iam_policy_document.github_actions_permissions
+  to   = module.github_actions.data.aws_iam_policy_document.github_actions_permissions
+}
+
+moved {
+  from = data.aws_iam_policy_document.github_actions_ssm
+  to   = module.github_actions.data.aws_iam_policy_document.github_actions_ssm
+}

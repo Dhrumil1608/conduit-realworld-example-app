@@ -1,6 +1,6 @@
 
 resource "aws_ssm_document" "deploy_container" {
-  name            = "${local.common_name}-deploy-container"
+  name            = "${var.common_name}-deploy-container"
   document_type   = "Command"
   document_format = "JSON"
 
@@ -42,12 +42,12 @@ resource "aws_ssm_document" "deploy_container" {
             "umask 077",
             "tmp=$(mktemp /usr/local/sbin/conduit-deploy.XXXXXX)",
             "trap 'rm -f \"$tmp\"' EXIT",
-            "printf '%s' '${base64encode(replace(file("${path.module}/../scripts/deploy-container.sh"), "\r\n", "\n"))}' | base64 -d > \"$tmp\"",
+            "printf '%s' '${base64encode(replace(file("${var.deployment_script_path}"), "\r\n", "\n"))}' | base64 -d > \"$tmp\"",
             "bash -n \"$tmp\"",
             "chown root:root \"$tmp\"",
             "chmod 700 \"$tmp\"",
             "mv -f \"$tmp\" /usr/local/sbin/conduit-deploy-container",
-            "exec /bin/bash /usr/local/sbin/conduit-deploy-container '${var.aws_region}' '${local.environment}' '${var.project_name}' '${module.ecr.repository_url}' \"$SSM_ImageTag\" \"$SSM_Mode\""
+            "exec /bin/bash /usr/local/sbin/conduit-deploy-container '${var.aws_region}' '${var.environment}' '${var.project_name}' '${var.ecr_repository_url}' \"$SSM_ImageTag\" \"$SSM_Mode\""
           ]
         }
       }
@@ -55,7 +55,7 @@ resource "aws_ssm_document" "deploy_container" {
   })
 
   tags = {
-    Name = "${local.common_name}-deploy-container"
+    Name = "${var.common_name}-deploy-container"
   }
 }
 
@@ -71,7 +71,7 @@ data "aws_iam_policy_document" "github_actions_ssm" {
 
     resources = [
       aws_ssm_document.deploy_container.arn,
-      module.compute.instance_arn
+      var.instance_arn
     ]
   }
 
@@ -89,12 +89,7 @@ data "aws_iam_policy_document" "github_actions_ssm" {
 }
 
 resource "aws_iam_role_policy" "github_actions_ssm" {
-  name   = "${local.common_name}-github-actions-ssm"
+  name   = "${var.common_name}-github-actions-ssm"
   role   = aws_iam_role.github_actions.id
   policy = data.aws_iam_policy_document.github_actions_ssm.json
-}
-
-output "ssm_deploy_document" {
-  description = "SSM document used for backend container deployment"
-  value       = aws_ssm_document.deploy_container.name
 }
