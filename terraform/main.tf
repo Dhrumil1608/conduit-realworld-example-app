@@ -164,3 +164,14 @@ module "security" {
 
   alerts_topic_arn = module.monitoring.alerts_topic_arn
 }
+
+module "cost_management" {
+  source = "./modules/cost_management"
+
+  project_name             = var.project_name
+  account_id               = data.aws_caller_identity.current.account_id
+  create_account_resources = var.create_account_resources
+
+  monthly_budget_amount = var.monthly_budget_amount
+  alerts_topic_arn      = module.monitoring.alerts_topic_arn
+}

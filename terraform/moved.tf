@@ -444,7 +444,15 @@ moved {
   from = aws_cloudwatch_metric_alarm.access_denied
   to   = module.security.aws_cloudwatch_metric_alarm.access_denied
 }
+
 moved {
   from = aws_sns_topic_policy.alerts
   to   = module.monitoring.aws_sns_topic_policy.alerts
+}
+
+# Cost management module migration.
+
+moved {
+  from = aws_budgets_budget.monthly
+  to   = module.cost_management.aws_budgets_budget.monthly
 }
