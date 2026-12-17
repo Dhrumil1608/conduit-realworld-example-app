@@ -87,5 +87,11 @@ module "iam" {
 
   db_secret_arn      = aws_secretsmanager_secret.db.arn
   app_secret_arn     = aws_secretsmanager_secret.app.arn
-  ecr_repository_arn = aws_ecr_repository.backend.arn
+  ecr_repository_arn = module.ecr.repository_arn
+}
+
+module "ecr" {
+  source = "./modules/ecr"
+
+  common_name = local.common_name
 }

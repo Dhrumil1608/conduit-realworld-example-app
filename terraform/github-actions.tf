@@ -113,7 +113,7 @@ data "aws_iam_policy_document" "github_actions_permissions" {
     ]
 
     resources = [
-      aws_ecr_repository.backend.arn
+      module.ecr.repository_arn
     ]
   }
 

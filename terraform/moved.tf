@@ -209,3 +209,15 @@ moved {
   from = data.aws_iam_policy_document.ec2_ecr_pull
   to   = module.iam.data.aws_iam_policy_document.ec2_ecr_pull
 }
+
+# ECR module migration
+
+moved {
+  from = aws_ecr_repository.backend
+  to   = module.ecr.aws_ecr_repository.backend
+}
+
+moved {
+  from = aws_ecr_lifecycle_policy.backend
+  to   = module.ecr.aws_ecr_lifecycle_policy.backend
+}

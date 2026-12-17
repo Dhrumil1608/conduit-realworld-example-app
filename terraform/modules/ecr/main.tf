@@ -1,5 +1,5 @@
 resource "aws_ecr_repository" "backend" {
-  name                 = "${local.common_name}-backend"
+  name                 = "${var.common_name}-backend"
   image_tag_mutability = "IMMUTABLE"
   force_delete         = false
 
@@ -12,7 +12,7 @@ resource "aws_ecr_repository" "backend" {
   }
 
   tags = {
-    Name = "${local.common_name}-backend"
+    Name = "${var.common_name}-backend"
   }
 }
 
@@ -37,9 +37,4 @@ resource "aws_ecr_lifecycle_policy" "backend" {
       }
     ]
   })
-}
-
-output "backend_ecr_repository_url" {
-  description = "Private ECR repository URL for the backend image"
-  value       = aws_ecr_repository.backend.repository_url
 }

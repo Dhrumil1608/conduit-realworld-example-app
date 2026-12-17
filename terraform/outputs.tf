@@ -113,3 +113,8 @@ output "app_secret_name" {
   description = "Name of the application JWT secret"
   value       = aws_secretsmanager_secret.app.name
 }
+
+output "backend_ecr_repository_url" {
+  description = "Private ECR repository URL for the backend image"
+  value       = module.ecr.repository_url
+}

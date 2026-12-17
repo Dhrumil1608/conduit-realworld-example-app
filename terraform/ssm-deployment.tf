@@ -47,7 +47,7 @@ resource "aws_ssm_document" "deploy_container" {
             "chown root:root \"$tmp\"",
             "chmod 700 \"$tmp\"",
             "mv -f \"$tmp\" /usr/local/sbin/conduit-deploy-container",
-            "exec /bin/bash /usr/local/sbin/conduit-deploy-container '${var.aws_region}' '${local.environment}' '${var.project_name}' '${aws_ecr_repository.backend.repository_url}' \"$SSM_ImageTag\" \"$SSM_Mode\""
+            "exec /bin/bash /usr/local/sbin/conduit-deploy-container '${var.aws_region}' '${local.environment}' '${var.project_name}' '${module.ecr.repository_url}' \"$SSM_ImageTag\" \"$SSM_Mode\""
           ]
         }
       }
