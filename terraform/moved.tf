@@ -358,6 +358,92 @@ moved {
   to   = module.monitoring.aws_sns_topic_subscription.email
 }
 
+# Security and auditing module migration.
+
+moved {
+  from = aws_s3_bucket.cloudtrail
+  to   = module.security.aws_s3_bucket.cloudtrail
+}
+
+moved {
+  from = aws_s3_bucket_public_access_block.cloudtrail
+  to   = module.security.aws_s3_bucket_public_access_block.cloudtrail
+}
+
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.cloudtrail
+  to   = module.security.aws_s3_bucket_server_side_encryption_configuration.cloudtrail
+}
+
+moved {
+  from = aws_s3_bucket_lifecycle_configuration.cloudtrail
+  to   = module.security.aws_s3_bucket_lifecycle_configuration.cloudtrail
+}
+
+moved {
+  from = aws_s3_bucket_policy.cloudtrail
+  to   = module.security.aws_s3_bucket_policy.cloudtrail
+}
+
+moved {
+  from = aws_cloudwatch_log_group.cloudtrail
+  to   = module.security.aws_cloudwatch_log_group.cloudtrail
+}
+
+moved {
+  from = aws_iam_role.cloudtrail
+  to   = module.security.aws_iam_role.cloudtrail
+}
+
+moved {
+  from = aws_iam_role_policy.cloudtrail_logs
+  to   = module.security.aws_iam_role_policy.cloudtrail_logs
+}
+
+moved {
+  from = aws_cloudtrail.account
+  to   = module.security.aws_cloudtrail.account
+}
+
+moved {
+  from = aws_iam_role.global_event_forwarder
+  to   = module.security.aws_iam_role.global_event_forwarder
+}
+
+moved {
+  from = aws_iam_role_policy.global_event_forwarder
+  to   = module.security.aws_iam_role_policy.global_event_forwarder
+}
+
+moved {
+  from = aws_cloudwatch_event_rule.global_security
+  to   = module.security.aws_cloudwatch_event_rule.global_security
+}
+
+moved {
+  from = aws_cloudwatch_event_target.global_security
+  to   = module.security.aws_cloudwatch_event_target.global_security
+}
+
+moved {
+  from = aws_cloudwatch_event_rule.regional_security
+  to   = module.security.aws_cloudwatch_event_rule.regional_security
+}
+
+moved {
+  from = aws_cloudwatch_event_target.security_sns
+  to   = module.security.aws_cloudwatch_event_target.security_sns
+}
+
+moved {
+  from = aws_cloudwatch_log_metric_filter.access_denied
+  to   = module.security.aws_cloudwatch_log_metric_filter.access_denied
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.access_denied
+  to   = module.security.aws_cloudwatch_metric_alarm.access_denied
+}
 moved {
   from = aws_sns_topic_policy.alerts
   to   = module.monitoring.aws_sns_topic_policy.alerts

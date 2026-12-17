@@ -1,7 +1,7 @@
 resource "aws_budgets_budget" "monthly" {
   count = var.create_account_resources ? 1 : 0
 
-  account_id   = local.security_account_id
+  account_id   = data.aws_caller_identity.current.account_id
   name         = "${var.project_name}-monthly-budget"
   budget_type  = "COST"
   limit_amount = tostring(var.monthly_budget_amount)

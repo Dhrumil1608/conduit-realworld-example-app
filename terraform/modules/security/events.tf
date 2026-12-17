@@ -147,7 +147,7 @@ resource "aws_cloudwatch_event_target" "security_sns" {
 
   rule      = each.value.name
   target_id = "SecurityAlert"
-  arn       = module.monitoring.alerts_topic_arn
+  arn       = var.alerts_topic_arn
 
   # Convert raw CloudTrail events into readable security alerts.
   input_transformer {

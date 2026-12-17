@@ -148,3 +148,19 @@ module "monitoring" {
   alert_email                   = var.alert_email
   monitoring_log_retention_days = var.monitoring_log_retention_days
 }
+
+module "security" {
+  source = "./modules/security"
+
+  providers = {
+    aws               = aws
+    aws.global_events = aws.global_events
+  }
+
+  project_name             = var.project_name
+  aws_region               = var.aws_region
+  account_id               = data.aws_caller_identity.current.account_id
+  create_account_resources = var.create_account_resources
+
+  alerts_topic_arn = module.monitoring.alerts_topic_arn
+}

@@ -1,5 +1,5 @@
 locals {
-  security_account_id = data.aws_caller_identity.current.account_id
+  security_account_id = var.account_id
 
   security_trail_name = "${var.project_name}-account-trail"
 
