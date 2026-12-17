@@ -46,28 +46,31 @@ were retained during the modularization process.
 
 ```text
 terraform/
-â”œâ”€â”€ main.tf
-â”œâ”€â”€ moved.tf
-â”œâ”€â”€ variables.tf
-â”œâ”€â”€ outputs.tf
-â”œâ”€â”€ locals.tf
-â”œâ”€â”€ providers.tf
-â”œâ”€â”€ versions.tf
-â”œâ”€â”€ workspace\_guard.tf
-â”œâ”€â”€ modules/
-â”‚   â”œâ”€â”€ networking/
-â”‚   â”œâ”€â”€ security\_groups/
-â”‚   â”œâ”€â”€ compute/
-â”‚   â”œâ”€â”€ database/
-â”‚   â”œâ”€â”€ frontend/
-â”‚   â”œâ”€â”€ iam/
-â”‚   â”œâ”€â”€ ecr/
-â”‚   â”œâ”€â”€ configuration/
-â”‚   â”œâ”€â”€ github\_actions/
-â”‚   â”œâ”€â”€ monitoring/
-â”‚   â”œâ”€â”€ security/
-â”‚   â””â”€â”€ cost\_management/
-â””â”€â”€ scripts/
+|-- account.tf
+|-- github-config.tf
+|-- main.tf
+|-- moved.tf
+|-- variables.tf
+|-- outputs.tf
+|-- locals.tf
+|-- monitoring-variables.tf
+|-- providers.tf
+|-- versions.tf
+|-- workspace_guard.tf
+|-- modules/
+|   |-- networking/
+|   |-- security_groups/
+|   |-- compute/
+|   |-- database/
+|   |-- frontend/
+|   |-- iam/
+|   |-- ecr/
+|   |-- configuration/
+|   |-- github_actions/
+|   |-- monitoring/
+|   |-- security/
+|   +-- cost_management/
++-- README.md
 ```
 
 Each child module contains Terraform resource definitions, input
@@ -100,32 +103,32 @@ The state entry counts include managed resources and data sources.
 
 ```mermaid
 flowchart TD
-&#x20;   ROOT\[Root Terraform Module]
+    ROOT[Root Terraform Module]
 
-&#x20;   ROOT --> NET\[Networking]
-&#x20;   ROOT --> SG\[Security Groups]
-&#x20;   ROOT --> COMPUTE\[Compute]
-&#x20;   ROOT --> DB\[Database]
-&#x20;   ROOT --> FRONT\[Frontend]
-&#x20;   ROOT --> IAM\[IAM]
-&#x20;   ROOT --> ECR\[ECR]
-&#x20;   ROOT --> CONFIG\[Configuration]
-&#x20;   ROOT --> GHA\[GitHub Actions]
-&#x20;   ROOT --> MON\[Monitoring]
-&#x20;   ROOT --> SEC\[Security]
-&#x20;   ROOT --> COST\[Cost Management]
+    ROOT --> NET[Networking]
+    ROOT --> SG[Security Groups]
+    ROOT --> COMPUTE[Compute]
+    ROOT --> DB[Database]
+    ROOT --> FRONT[Frontend]
+    ROOT --> IAM[IAM]
+    ROOT --> ECR[ECR]
+    ROOT --> CONFIG[Configuration]
+    ROOT --> GHA[GitHub Actions]
+    ROOT --> MON[Monitoring]
+    ROOT --> SEC[Security]
+    ROOT --> COST[Cost Management]
 
-&#x20;   NET --> SG
-&#x20;   NET --> COMPUTE
-&#x20;   NET --> DB
-&#x20;   SG --> COMPUTE
-&#x20;   SG --> DB
-&#x20;   DB --> CONFIG
-&#x20;   IAM --> COMPUTE
-&#x20;   ECR --> GHA
-&#x20;   COMPUTE --> FRONT
-&#x20;   MON --> SEC
-&#x20;   MON --> COST
+    NET --> SG
+    NET --> COMPUTE
+    NET --> DB
+    SG --> COMPUTE
+    SG --> DB
+    DB --> CONFIG
+    IAM --> COMPUTE
+    ECR --> GHA
+    COMPUTE --> FRONT
+    MON --> SEC
+    MON --> COST
 ```
 
 The diagram represents the logical infrastructure relationships.
@@ -141,18 +144,18 @@ Example:
 
 ```hcl
 moved {
-&#x20; from = aws\_db\_instance.main
-&#x20; to   = module.database.aws\_db\_instance.main
+  from = aws_db_instance.main
+  to   = module.database.aws_db_instance.main
 }
 
 moved {
-&#x20; from = random\_password.db
-&#x20; to   = module.database.random\_password.db
+  from = random_password.db
+  to   = module.database.random_password.db
 }
 
 moved {
-&#x20; from = aws\_budgets\_budget.monthly
-&#x20; to   = module.cost\_management.aws\_budgets\_budget.monthly
+  from = aws_budgets_budget.monthly
+  to   = module.cost_management.aws_budgets_budget.monthly
 }
 ```
 
@@ -203,9 +206,9 @@ Final state distribution:
 The following entries were intentionally retained in the root module:
 
 ```text
-data.aws\_caller\_identity.current
-data.aws\_partition.current
-terraform\_data.workspace\_guard
+data.aws_caller_identity.current
+data.aws_partition.current
+terraform_data.workspace_guard
 ```
 
 The root entries support shared account information and environment

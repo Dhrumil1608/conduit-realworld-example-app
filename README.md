@@ -4,7 +4,7 @@
 
 This codebase was created to demonstrate a fully fledged fullstack application built with **React / Vite + SWC / Express.js / Sequelize / PostgreSQL** including CRUD operations, authentication, routing, pagination, and more.
 
-**[Demo app](https://conduit-realworld-example-app.fly.dev/)&nbsp;&nbsp;|&nbsp;&nbsp;[With Create React App](https://github.com/TonyMckes/conduit-realworld-example-app/tree/create-react-app)&nbsp;&nbsp;|&nbsp;&nbsp;[Other RealWorld Example Apps](https://codebase.show/projects/realworld?category=fullstack)**
+**[Upstream demo app](https://conduit-realworld-example-app.fly.dev/)&nbsp;&nbsp;|&nbsp;&nbsp;[With Create React App](https://github.com/TonyMckes/conduit-realworld-example-app/tree/create-react-app)&nbsp;&nbsp;|&nbsp;&nbsp;[Other RealWorld Example Apps](https://codebase.show/projects/realworld?category=fullstack)**
 
 > For more information on how to this works with other frontends/backends, head over to the [RealWorld](https://github.com/gothinkster/realworld) repo.
 
@@ -31,7 +31,7 @@ To install the project on your computer, follow these steps:
 1. Clone the repository to your local machine.
 
    ```bash
-   git clone https://github.com/TonyMckes/conduit-realworld-example-app.git
+   git clone https://github.com/Dhrumil1608/conduit-realworld-example-app.git
    ```
 
 2. Navigate to the project directory.
@@ -135,7 +135,24 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## AWS DevOps Capstone - Dhrumil Shah
 
-This fork extends the RealWorld application with Terraform-managed AWS infrastructure and independent CI/CD pipelines.
+This fork extends the RealWorld application with Terraform-managed AWS infrastructure, Docker containerization and secure GitHub Actions CI/CD.
+
+**Live development application:** [Conduit RealWorld](https://d33aduqc9lwofj.cloudfront.net/)
+
+### Current AWS Architecture
+
+- Terraform infrastructure organized into twelve reusable modules.
+- Independent backend and frontend GitHub Actions workflows.
+- GitHub OIDC authentication without long-lived AWS access keys in GitHub Actions.
+- Docker containerization and Amazon ECR image registry.
+- Amazon EC2, Nginx and RDS PostgreSQL.
+- Amazon S3 and CloudFront frontend hosting.
+- AWS Systems Manager deployment automation.
+- Parameter Store and Secrets Manager integration.
+- CloudWatch monitoring, security notifications and AWS Budgets.
+- Automated container rollback and reboot recovery.
+
+Development is active. Production infrastructure is not currently provisioned, and production deployment remains disabled.
 
 ### Documentation
 
@@ -143,6 +160,12 @@ This fork extends the RealWorld application with Terraform-managed AWS infrastru
 - [Phase 3 CI/CD](docs/phase3-cicd.md)
 - [Phase 3 validation evidence](docs/phase3-validation.md)
 - [Terraform infrastructure](terraform/README.md)
+- [Phase 4 - Monitoring, Security and Cost Management](docs/phase4-monitoring-security.md)
+- [Phase 5 - Multi-Environment Infrastructure](docs/phase5-validation.md)
+- [Phase 7 - Parameter Store](docs/phase7-parameter-store.md)
+- [Phase 8 - Docker and ECR](docs/phase8-docker-ecr.md)
+- [Phase 9 - GitHub Actions](docs/phase9-github-actions.md)
+- [Phase 10 - Terraform Modularization](docs/phase10-terraform-modularization.md)
 
 ### Phase 3 results
 
