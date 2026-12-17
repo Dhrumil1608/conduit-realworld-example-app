@@ -6,11 +6,11 @@ resource "random_password" "jwt" {
 
 # Database credentials secret.
 resource "aws_secretsmanager_secret" "db" {
-  name                    = "conduit/${local.environment}/db"
+  name                    = "conduit/${var.environment}/db"
   recovery_window_in_days = var.secret_recovery_days
 
   tags = {
-    Name = "conduit-${local.environment}-db-secret"
+    Name = "conduit-${var.environment}-db-secret"
   }
 }
 
@@ -20,20 +20,20 @@ resource "aws_secretsmanager_secret_version" "db" {
 
   secret_string = jsonencode({
     username = var.db_username
-    password = module.database.db_password
-    host     = module.database.db_endpoint
-    port     = module.database.db_port
+    password = var.db_password
+    host     = var.db_endpoint
+    port     = var.db_port
     dbname   = var.db_name
   })
 }
 
 # Application secret.
 resource "aws_secretsmanager_secret" "app" {
-  name                    = "conduit/${local.environment}/app"
+  name                    = "conduit/${var.environment}/app"
   recovery_window_in_days = var.secret_recovery_days
 
   tags = {
-    Name = "conduit-${local.environment}-app-secret"
+    Name = "conduit-${var.environment}-app-secret"
   }
 }
 

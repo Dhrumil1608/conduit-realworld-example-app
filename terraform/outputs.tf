@@ -106,12 +106,12 @@ output "cloudfront_url" {
 
 output "db_secret_name" {
   description = "Name of the database credentials secret"
-  value       = aws_secretsmanager_secret.db.name
+  value       = module.configuration.db_secret_name
 }
 
 output "app_secret_name" {
   description = "Name of the application JWT secret"
-  value       = aws_secretsmanager_secret.app.name
+  value       = module.configuration.app_secret_name
 }
 
 output "backend_ecr_repository_url" {

@@ -221,3 +221,35 @@ moved {
   from = aws_ecr_lifecycle_policy.backend
   to   = module.ecr.aws_ecr_lifecycle_policy.backend
 }
+
+# Configuration and secrets module migration
+
+moved {
+  from = random_password.jwt
+  to   = module.configuration.random_password.jwt
+}
+
+moved {
+  from = aws_secretsmanager_secret.db
+  to   = module.configuration.aws_secretsmanager_secret.db
+}
+
+moved {
+  from = aws_secretsmanager_secret_version.db
+  to   = module.configuration.aws_secretsmanager_secret_version.db
+}
+
+moved {
+  from = aws_secretsmanager_secret.app
+  to   = module.configuration.aws_secretsmanager_secret.app
+}
+
+moved {
+  from = aws_secretsmanager_secret_version.app
+  to   = module.configuration.aws_secretsmanager_secret_version.app
+}
+
+moved {
+  from = aws_ssm_parameter.app
+  to   = module.configuration.aws_ssm_parameter.app
+}

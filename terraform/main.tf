@@ -85,8 +85,8 @@ module "iam" {
   partition  = data.aws_partition.current.partition
   account_id = data.aws_caller_identity.current.account_id
 
-  db_secret_arn      = aws_secretsmanager_secret.db.arn
-  app_secret_arn     = aws_secretsmanager_secret.app.arn
+  db_secret_arn      = module.configuration.db_secret_arn
+  app_secret_arn     = module.configuration.app_secret_arn
   ecr_repository_arn = module.ecr.repository_arn
 }
 
@@ -94,4 +94,21 @@ module "ecr" {
   source = "./modules/ecr"
 
   common_name = local.common_name
+}
+
+module "configuration" {
+  source = "./modules/configuration"
+
+  common_name          = local.common_name
+  project_name         = var.project_name
+  environment          = local.environment
+  secret_recovery_days = var.secret_recovery_days
+
+  db_username = var.db_username
+  db_password = module.database.db_password
+  db_endpoint = module.database.db_endpoint
+  db_port     = module.database.db_port
+  db_name     = var.db_name
+
+  app_parameters = var.app_parameters
 }
