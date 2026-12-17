@@ -17,12 +17,12 @@ data "aws_iam_policy_document" "ec2_assume_role" {
 # IAM role for the Conduit application EC2 instance.
 
 resource "aws_iam_role" "ec2" {
-  name               = "${local.common_name}-ec2-role"
+  name               = "${var.common_name}-ec2-role"
   description        = "IAM role for the Conduit application EC2 instance"
   assume_role_policy = data.aws_iam_policy_document.ec2_assume_role.json
 
   tags = {
-    Name = "${local.common_name}-ec2-role"
+    Name = "${var.common_name}-ec2-role"
   }
 }
 
@@ -36,11 +36,11 @@ resource "aws_iam_role_policy_attachment" "ec2_ssm" {
 # Instance profile makes the IAM role available to EC2.
 
 resource "aws_iam_instance_profile" "ec2" {
-  name = "${local.common_name}-ec2-instance-profile"
+  name = "${var.common_name}-ec2-instance-profile"
   role = aws_iam_role.ec2.name
 
   tags = {
-    Name = "${local.common_name}-ec2-instance-profile"
+    Name = "${var.common_name}-ec2-instance-profile"
   }
 }
 
@@ -54,15 +54,15 @@ data "aws_iam_policy_document" "ec2_secrets" {
     ]
 
     resources = [
-      aws_secretsmanager_secret.db.arn,
-      aws_secretsmanager_secret.app.arn
+      var.db_secret_arn,
+      var.app_secret_arn
     ]
   }
 }
 
 # Attach the restricted permissions to the existing EC2 role.
 resource "aws_iam_role_policy" "ec2_secrets" {
-  name   = "${local.common_name}-secrets-policy"
+  name   = "${var.common_name}-secrets-policy"
   role   = aws_iam_role.ec2.id
   policy = data.aws_iam_policy_document.ec2_secrets.json
 }
@@ -70,7 +70,7 @@ resource "aws_iam_role_policy" "ec2_secrets" {
 # Phase 7 - Environment-specific Parameter Store access.
 
 locals {
-  app_parameter_path_arn = "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/${local.environment}"
+  app_parameter_path_arn = "arn:${var.partition}:ssm:${var.aws_region}:${var.account_id}:parameter/${var.project_name}/${var.environment}"
 }
 
 data "aws_iam_policy_document" "ec2_parameters" {
@@ -101,14 +101,14 @@ data "aws_iam_policy_document" "ec2_parameters" {
     ]
 
     resources = [
-      "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/${local.environment == "dev" ? "prod" : "dev"}",
-      "arn:${data.aws_partition.current.partition}:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter/${var.project_name}/${local.environment == "dev" ? "prod" : "dev"}/*"
+      "arn:${var.partition}:ssm:${var.aws_region}:${var.account_id}:parameter/${var.project_name}/${var.environment == "dev" ? "prod" : "dev"}",
+      "arn:${var.partition}:ssm:${var.aws_region}:${var.account_id}:parameter/${var.project_name}/${var.environment == "dev" ? "prod" : "dev"}/*"
     ]
   }
 }
 
 resource "aws_iam_role_policy" "ec2_parameters" {
-  name   = "${local.common_name}-parameters-policy"
+  name   = "${var.common_name}-parameters-policy"
   role   = aws_iam_role.ec2.id
   policy = data.aws_iam_policy_document.ec2_parameters.json
 }

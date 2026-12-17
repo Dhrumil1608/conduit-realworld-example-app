@@ -152,3 +152,60 @@ moved {
   from = data.aws_cloudfront_origin_request_policy.all_viewer_except_host_header
   to   = module.frontend.data.aws_cloudfront_origin_request_policy.all_viewer_except_host_header
 }
+
+# EC2 IAM module migration
+
+moved {
+  from = aws_iam_role.ec2
+  to   = module.iam.aws_iam_role.ec2
+}
+
+moved {
+  from = aws_iam_instance_profile.ec2
+  to   = module.iam.aws_iam_instance_profile.ec2
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.ec2_ssm
+  to   = module.iam.aws_iam_role_policy_attachment.ec2_ssm
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.ec2_cloudwatch
+  to   = module.iam.aws_iam_role_policy_attachment.ec2_cloudwatch
+}
+
+moved {
+  from = aws_iam_role_policy.ec2_secrets
+  to   = module.iam.aws_iam_role_policy.ec2_secrets
+}
+
+moved {
+  from = aws_iam_role_policy.ec2_parameters
+  to   = module.iam.aws_iam_role_policy.ec2_parameters
+}
+
+moved {
+  from = aws_iam_role_policy.ec2_ecr_pull
+  to   = module.iam.aws_iam_role_policy.ec2_ecr_pull
+}
+
+moved {
+  from = data.aws_iam_policy_document.ec2_assume_role
+  to   = module.iam.data.aws_iam_policy_document.ec2_assume_role
+}
+
+moved {
+  from = data.aws_iam_policy_document.ec2_secrets
+  to   = module.iam.data.aws_iam_policy_document.ec2_secrets
+}
+
+moved {
+  from = data.aws_iam_policy_document.ec2_parameters
+  to   = module.iam.data.aws_iam_policy_document.ec2_parameters
+}
+
+moved {
+  from = data.aws_iam_policy_document.ec2_ecr_pull
+  to   = module.iam.data.aws_iam_policy_document.ec2_ecr_pull
+}

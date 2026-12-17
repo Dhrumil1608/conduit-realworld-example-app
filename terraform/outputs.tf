@@ -46,12 +46,12 @@ output "rds_db_subnet_group_name" {
 
 output "ec2_iam_role_name" {
   description = "IAM role assigned to the Conduit EC2 instance"
-  value       = aws_iam_role.ec2.name
+  value       = module.iam.role_name
 }
 
 output "ec2_instance_profile_name" {
   description = "Instance profile attached to the Conduit EC2 instance"
-  value       = aws_iam_instance_profile.ec2.name
+  value       = module.iam.instance_profile_name
 }
 
 output "db_identifier" {

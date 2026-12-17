@@ -167,44 +167,6 @@ resource "aws_iam_role_policy" "github_actions" {
   policy = data.aws_iam_policy_document.github_actions_permissions.json
 }
 
-# Allow the application EC2 instance to pull backend images.
-# No permission to upload or delete ECR images is granted.
-
-data "aws_iam_policy_document" "ec2_ecr_pull" {
-
-  statement {
-    sid    = "AuthenticateToECR"
-    effect = "Allow"
-
-    actions = [
-      "ecr:GetAuthorizationToken"
-    ]
-
-    resources = ["*"]
-  }
-
-  statement {
-    sid    = "PullBackendImages"
-    effect = "Allow"
-
-    actions = [
-      "ecr:BatchCheckLayerAvailability",
-      "ecr:BatchGetImage",
-      "ecr:GetDownloadUrlForLayer"
-    ]
-
-    resources = [
-      aws_ecr_repository.backend.arn
-    ]
-  }
-}
-
-resource "aws_iam_role_policy" "ec2_ecr_pull" {
-  name   = "${local.common_name}-ec2-ecr-pull"
-  role   = aws_iam_role.ec2.id
-  policy = data.aws_iam_policy_document.ec2_ecr_pull.json
-}
-
 output "github_actions_role_arn" {
   description = "IAM role assumed by GitHub Actions using OIDC"
   value       = aws_iam_role.github_actions.arn

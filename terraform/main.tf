@@ -33,7 +33,7 @@ module "compute" {
 
   public_subnet_id      = module.networking.public_subnet_ids[0]
   ec2_security_group_id = module.security_groups.ec2_security_group_id
-  instance_profile_name = aws_iam_instance_profile.ec2.name
+  instance_profile_name = module.iam.instance_profile_name
 
   log_group_names = {
     for key, group in aws_cloudwatch_log_group.monitoring :
@@ -41,11 +41,6 @@ module "compute" {
   }
 
   depends_on = [
-    aws_iam_role_policy_attachment.ec2_ssm,
-    aws_iam_role_policy_attachment.ec2_cloudwatch,
-    aws_iam_role_policy.ec2_secrets,
-    aws_iam_role_policy.ec2_ecr_pull,
-    aws_iam_role_policy.ec2_parameters,
     module.networking
   ]
 }
@@ -77,4 +72,20 @@ module "frontend" {
   common_tags        = local.common_tags
   account_id         = data.aws_caller_identity.current.account_id
   backend_origin_dns = module.compute.eip_public_dns
+}
+
+module "iam" {
+  source = "./modules/iam"
+
+  common_name  = local.common_name
+  environment  = local.environment
+  aws_region   = var.aws_region
+  project_name = var.project_name
+
+  partition  = data.aws_partition.current.partition
+  account_id = data.aws_caller_identity.current.account_id
+
+  db_secret_arn      = aws_secretsmanager_secret.db.arn
+  app_secret_arn     = aws_secretsmanager_secret.app.arn
+  ecr_repository_arn = aws_ecr_repository.backend.arn
 }
