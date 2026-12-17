@@ -2,17 +2,17 @@ locals {
   dashboard_metrics = [
     {
       title   = "EC2 CPU Utilization"
-      metrics = [["AWS/EC2", "CPUUtilization", "InstanceId", module.compute.instance_id]]
+      metrics = [["AWS/EC2", "CPUUtilization", "InstanceId", var.instance_id]]
       stat    = "Average"
     },
     {
       title   = "EC2 Memory Utilization"
-      metrics = [["CWAgent", "mem_used_percent", "InstanceId", module.compute.instance_id]]
+      metrics = [["CWAgent", "mem_used_percent", "InstanceId", var.instance_id]]
       stat    = "Average"
     },
     {
       title   = "EC2 Disk Utilization"
-      metrics = [["CWAgent", "disk_used_percent", "InstanceId", module.compute.instance_id]]
+      metrics = [["CWAgent", "disk_used_percent", "InstanceId", var.instance_id]]
       stat    = "Average"
     },
     {
@@ -22,24 +22,24 @@ locals {
     },
     {
       title   = "RDS CPU Utilization"
-      metrics = [["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", module.database.db_identifier]]
+      metrics = [["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", var.db_identifier]]
       stat    = "Average"
     },
     {
       title   = "RDS Database Connections"
-      metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", module.database.db_identifier]]
+      metrics = [["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", var.db_identifier]]
       stat    = "Average"
     },
     {
       title   = "RDS Free Storage Space"
-      metrics = [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", module.database.db_identifier]]
+      metrics = [["AWS/RDS", "FreeStorageSpace", "DBInstanceIdentifier", var.db_identifier]]
       stat    = "Average"
     }
   ]
 }
 
 resource "aws_cloudwatch_dashboard" "main" {
-  dashboard_name = "${local.common_name}-dashboard"
+  dashboard_name = "${var.common_name}-dashboard"
 
   dashboard_body = jsonencode({
     widgets = [

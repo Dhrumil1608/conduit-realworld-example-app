@@ -35,10 +35,7 @@ module "compute" {
   ec2_security_group_id = module.security_groups.ec2_security_group_id
   instance_profile_name = module.iam.instance_profile_name
 
-  log_group_names = {
-    for key, group in aws_cloudwatch_log_group.monitoring :
-    key => group.name
-  }
+  log_group_names = module.monitoring.log_group_names
 
   depends_on = [
     module.networking
@@ -132,4 +129,22 @@ module "github_actions" {
   instance_arn        = module.compute.instance_arn
 
   deployment_script_path = "${path.module}/../scripts/deploy-container.sh"
+}
+
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  common_name  = local.common_name
+  project_name = var.project_name
+  environment  = local.environment
+  aws_region   = var.aws_region
+
+  account_id = data.aws_caller_identity.current.account_id
+  partition  = data.aws_partition.current.partition
+
+  instance_id   = module.compute.instance_id
+  db_identifier = module.database.db_identifier
+
+  alert_email                   = var.alert_email
+  monitoring_log_retention_days = var.monitoring_log_retention_days
 }

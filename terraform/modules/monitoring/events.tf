@@ -1,10 +1,10 @@
 resource "aws_cloudwatch_log_group" "alarm_events" {
-  name              = "/aws/events/${local.common_name}-alarm-state"
+  name              = "/aws/events/${var.common_name}-alarm-state"
   retention_in_days = var.monitoring_log_retention_days
 }
 
 resource "aws_cloudwatch_event_rule" "alarm_state" {
-  name        = "${local.common_name}-alarm-state"
+  name        = "${var.common_name}-alarm-state"
   description = "Record application monitoring alarm state changes."
 
   event_pattern = jsonencode({
@@ -26,7 +26,7 @@ resource "aws_cloudwatch_event_rule" "alarm_state" {
 }
 
 resource "aws_cloudwatch_log_resource_policy" "alarm_events" {
-  policy_name = "${local.common_name}-eventbridge-logs"
+  policy_name = "${var.common_name}-eventbridge-logs"
 
   policy_document = jsonencode({
     Version = "2012-10-17"

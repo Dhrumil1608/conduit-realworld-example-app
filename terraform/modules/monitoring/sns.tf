@@ -1,6 +1,6 @@
 
 resource "aws_sns_topic" "alerts" {
-  name = "${local.common_name}-alerts"
+  name = "${var.common_name}-alerts"
 }
 
 resource "aws_sns_topic_subscription" "email" {
@@ -21,7 +21,7 @@ resource "aws_sns_topic_policy" "alerts" {
         Effect = "Allow"
 
         Principal = {
-          AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root"
+          AWS = "arn:${var.partition}:iam::${var.account_id}:root"
         }
 
         Action = [
@@ -50,7 +50,7 @@ resource "aws_sns_topic_policy" "alerts" {
 
         Condition = {
           StringEquals = {
-            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+            "aws:SourceAccount" = var.account_id
           }
         }
       },
@@ -78,11 +78,11 @@ resource "aws_sns_topic_policy" "alerts" {
 
         Condition = {
           StringEquals = {
-            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+            "aws:SourceAccount" = var.account_id
           }
 
           ArnLike = {
-            "aws:SourceArn" = "arn:${data.aws_partition.current.partition}:budgets::${data.aws_caller_identity.current.account_id}:budget/*"
+            "aws:SourceArn" = "arn:${var.partition}:budgets::${var.account_id}:budget/*"
           }
         }
       }

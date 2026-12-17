@@ -147,7 +147,7 @@ resource "aws_cloudwatch_event_target" "security_sns" {
 
   rule      = each.value.name
   target_id = "SecurityAlert"
-  arn       = aws_sns_topic.alerts.arn
+  arn       = module.monitoring.alerts_topic_arn
 
   # Convert raw CloudTrail events into readable security alerts.
   input_transformer {
@@ -160,8 +160,4 @@ resource "aws_cloudwatch_event_target" "security_sns" {
 
     input_template = "\"Security alert: <event> by <who> from <ip> at <time>\""
   }
-
-  depends_on = [
-    aws_sns_topic_policy.alerts
-  ]
 }

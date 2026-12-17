@@ -1,5 +1,5 @@
 resource "aws_cloudwatch_metric_alarm" "ec2_cpu" {
-  alarm_name          = "${local.common_name}-cpu-high"
+  alarm_name          = "${var.common_name}-cpu-high"
   alarm_description   = "EC2 CPU utilization exceeds 80 percent."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
@@ -11,7 +11,7 @@ resource "aws_cloudwatch_metric_alarm" "ec2_cpu" {
   metric_name = "CPUUtilization"
 
   dimensions = {
-    InstanceId = module.compute.instance_id
+    InstanceId = var.instance_id
   }
 
   alarm_actions      = [aws_sns_topic.alerts.arn]
@@ -20,7 +20,7 @@ resource "aws_cloudwatch_metric_alarm" "ec2_cpu" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "ec2_memory" {
-  alarm_name          = "${local.common_name}-memory-high"
+  alarm_name          = "${var.common_name}-memory-high"
   alarm_description   = "EC2 memory utilization exceeds 80 percent."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1
@@ -32,7 +32,7 @@ resource "aws_cloudwatch_metric_alarm" "ec2_memory" {
   metric_name = "mem_used_percent"
 
   dimensions = {
-    InstanceId = module.compute.instance_id
+    InstanceId = var.instance_id
   }
 
   alarm_actions      = [aws_sns_topic.alerts.arn]
@@ -41,7 +41,7 @@ resource "aws_cloudwatch_metric_alarm" "ec2_memory" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "nginx_5xx" {
-  alarm_name          = "${local.common_name}-nginx-5xx-high"
+  alarm_name          = "${var.common_name}-nginx-5xx-high"
   alarm_description   = "More than 10 HTTP 5xx errors within five minutes."
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = 1

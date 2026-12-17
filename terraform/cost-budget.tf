@@ -17,10 +17,6 @@ resource "aws_budgets_budget" "monthly" {
     threshold                 = 80
     threshold_type            = "PERCENTAGE"
     notification_type         = "ACTUAL"
-    subscriber_sns_topic_arns = [aws_sns_topic.alerts.arn]
+    subscriber_sns_topic_arns = [module.monitoring.alerts_topic_arn]
   }
-
-  depends_on = [
-    aws_sns_topic_policy.alerts
-  ]
 }

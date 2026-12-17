@@ -295,3 +295,70 @@ moved {
   from = data.aws_iam_policy_document.github_actions_ssm
   to   = module.github_actions.data.aws_iam_policy_document.github_actions_ssm
 }
+
+# Monitoring module migration.
+
+moved {
+  from = aws_cloudwatch_log_group.monitoring
+  to   = module.monitoring.aws_cloudwatch_log_group.monitoring
+}
+
+moved {
+  from = aws_cloudwatch_log_metric_filter.nginx_5xx
+  to   = module.monitoring.aws_cloudwatch_log_metric_filter.nginx_5xx
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.ec2_cpu
+  to   = module.monitoring.aws_cloudwatch_metric_alarm.ec2_cpu
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.ec2_memory
+  to   = module.monitoring.aws_cloudwatch_metric_alarm.ec2_memory
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.nginx_5xx
+  to   = module.monitoring.aws_cloudwatch_metric_alarm.nginx_5xx
+}
+
+moved {
+  from = aws_cloudwatch_dashboard.main
+  to   = module.monitoring.aws_cloudwatch_dashboard.main
+}
+
+moved {
+  from = aws_cloudwatch_log_group.alarm_events
+  to   = module.monitoring.aws_cloudwatch_log_group.alarm_events
+}
+
+moved {
+  from = aws_cloudwatch_event_rule.alarm_state
+  to   = module.monitoring.aws_cloudwatch_event_rule.alarm_state
+}
+
+moved {
+  from = aws_cloudwatch_log_resource_policy.alarm_events
+  to   = module.monitoring.aws_cloudwatch_log_resource_policy.alarm_events
+}
+
+moved {
+  from = aws_cloudwatch_event_target.alarm_logs
+  to   = module.monitoring.aws_cloudwatch_event_target.alarm_logs
+}
+
+moved {
+  from = aws_sns_topic.alerts
+  to   = module.monitoring.aws_sns_topic.alerts
+}
+
+moved {
+  from = aws_sns_topic_subscription.email
+  to   = module.monitoring.aws_sns_topic_subscription.email
+}
+
+moved {
+  from = aws_sns_topic_policy.alerts
+  to   = module.monitoring.aws_sns_topic_policy.alerts
+}

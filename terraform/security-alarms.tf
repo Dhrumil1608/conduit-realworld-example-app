@@ -29,8 +29,8 @@ resource "aws_cloudwatch_metric_alarm" "access_denied" {
   namespace   = "${var.project_name}/Security"
   metric_name = "AccessDeniedCount"
 
-  alarm_actions      = [aws_sns_topic.alerts.arn]
-  ok_actions         = [aws_sns_topic.alerts.arn]
+  alarm_actions      = [module.monitoring.alerts_topic_arn]
+  ok_actions         = [module.monitoring.alerts_topic_arn]
   treat_missing_data = "notBreaching"
 
   depends_on = [
