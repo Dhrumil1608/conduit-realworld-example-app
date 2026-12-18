@@ -17,8 +17,8 @@ module "security_groups" {
 }
 
 module "compute" {
-  source = "./modules/compute"
-
+  source              = "./modules/compute"
+  common_tags         = local.common_tags
   common_name         = local.common_name
   project_name        = var.project_name
   environment         = local.environment

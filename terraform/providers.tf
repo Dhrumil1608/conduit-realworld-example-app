@@ -6,6 +6,7 @@ provider "aws" {
       Project     = var.project_name
       Environment = terraform.workspace
       ManagedBy   = "Terraform"
+      Owner       = "dhrumil"
     }
   }
 }
@@ -19,6 +20,7 @@ provider "aws" {
       Project     = var.project_name
       Environment = "account"
       ManagedBy   = "Terraform"
+      Owner       = "dhrumil"
     }
   }
 }
