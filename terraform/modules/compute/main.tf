@@ -47,6 +47,8 @@ resource "aws_instance" "app" {
     volume_size = var.root_volume_size_gb
     volume_type = "gp3"
     encrypted   = true
+
+    tags = var.common_tags
   }
 
   user_data = templatefile("${path.module}/templates/user_data.sh.tftpl", {

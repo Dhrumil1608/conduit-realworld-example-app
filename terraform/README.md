@@ -1,45 +1,89 @@
 # Terraform Infrastructure
 
-## Configuration
+## Overview
 
-Terraform manages the VPC, subnets, security groups, EC2, RDS, S3, CloudFront, IAM, Secrets Manager and CI/CD resources.
+Terraform manages the AWS infrastructure required to deploy and operate the Conduit RealWorld application.
 
-## Environment files
+Phase 10 reorganized the infrastructure into twelve reusable Terraform modules while preserving the existing development infrastructure.
+
+## Module Inventory
+
+| Module | Responsibility |
+|---|---|
+| networking | VPC, subnets, internet gateway and route tables |
+| security_groups | EC2 and RDS network access controls |
+| compute | EC2, Elastic IP and server bootstrap |
+| database | PostgreSQL RDS instance and database configuration |
+| frontend | S3 frontend hosting and CloudFront |
+| iam | EC2 IAM roles, permissions and instance profile |
+| ecr | Backend container repository and lifecycle policy |
+| configuration | Parameter Store and Secrets Manager |
+| github_actions | GitHub OIDC, deployment IAM and SSM deployment document |
+| monitoring | CloudWatch logs, metrics, alarms and notifications |
+| security | Security monitoring and event rules |
+| cost_management | AWS budget monitoring |
+
+## Root Module
+
+The root module coordinates child modules, shared variables, provider configuration, environment naming, outputs and workspace safeguards.
+
+## Environment Separation
+
+| Environment | Workspace | Branch | Status |
+|---|---|---|---|
+| Development | dev | develop | Active |
+| Production | prod | main | Not currently provisioned |
+
+## Configuration Files
 
 - backend.hcl.example: Remote state configuration template.
-- dev.tfvars.example: Development variables.
-- prod.tfvars.example: Production variables.
+- dev.tfvars.example: Development configuration template.
+- prod.tfvars.example: Production configuration template.
+- versions.tf: Terraform and provider version constraints.
+- moved.tf: Historical resource address migrations.
 
-Copy the example files for local use and replace placeholder values.
-Never commit actual environment configuration, secrets, private keys, state files or saved plans.
+Actual environment configuration, credentials, state files, private keys and saved plans must remain outside version control.
 
-## Development validation
+## Terraform Validation
 
-    terraform workspace select dev
-    terraform fmt -check -recursive
-    terraform validate
-    terraform plan -var-file=dev.tfvars -detailed-exitcode
+Execute the following commands from the repository root using the existing initialized backend and correct AWS credentials.
 
-## Plan exit codes
+    terraform -chdir=terraform workspace show
+    terraform -chdir=terraform fmt -check -recursive
+    terraform -chdir=terraform validate
+    terraform -chdir=terraform plan -var-file=dev.tfvars -detailed-exitcode
 
-- 0: No changes.
-- 1: Error.
-- 2: Changes detected.
+## Plan Exit Codes
 
-Always review the plan before applying any infrastructure changes.
+- 0: No changes detected.
+- 1: An error occurred.
+- 2: Changes detected, including applicable state address migrations.
 
-## State management
+Review the complete plan before applying any changes.
 
-Remote state uses S3 with DynamoDB locking.
-Migration to S3 native locking is a future maintenance improvement.
+## State Management
 
-## Environment separation
+Remote Terraform state is stored in Amazon S3 with DynamoDB-based locking.
 
-Development uses the develop branch.
-Production uses the main branch.
-Keep environment configurations and state separate.
+Migration to S3 native locking is planned as a maintenance improvement.
 
-## Latest development validation
+Historical moved blocks must be preserved to support safe migration of existing Terraform environments.
 
-Terraform formatting and validation passed.
-No infrastructure changes were detected.
+## Phase 10 Validation Baseline
+
+- Terraform modules: 12
+- Total state entries: 116
+- Managed resource entries: 102
+- Data source entries: 14
+- Entries within child modules: 113
+- Root-level entries: 3
+
+All twelve module migrations completed without creating, modifying or destroying existing managed resources during the migration.
+
+Final Terraform validation confirmed zero infrastructure drift.
+
+## Documentation
+
+- [AWS Deployment Guide](../docs/DEPLOYMENT.md)
+- [Phase 9 - GitHub Actions](../docs/phase9-github-actions.md)
+- [Phase 10 - Terraform Modularization](../docs/phase10-terraform-modularization.md)

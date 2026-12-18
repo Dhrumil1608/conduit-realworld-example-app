@@ -68,3 +68,8 @@ variable "log_group_names" {
   description = "CloudWatch log group names used by the application instance"
   type        = map(string)
 }
+
+variable "common_tags" {
+  description = "Common cost allocation tags for compute storage resources"
+  type        = map(string)
+}
