@@ -135,72 +135,131 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## AWS DevOps Capstone - Dhrumil Shah
 
-This fork extends the RealWorld application with Terraform-managed AWS infrastructure, Docker containerization and secure GitHub Actions CI/CD.
+This project extends the RealWorld application with Terraform-managed AWS infrastructure, secure CI/CD, containerized deployments, monitoring, security controls and cost optimization.
 
-**Live development application:** [Conduit RealWorld](https://d33aduqc9lwofj.cloudfront.net/)
+### Application Availability
+
+- Development: https://d33aduqc9lwofj.cloudfront.net/
+- Development API: https://d33aduqc9lwofj.cloudfront.net/api/tags
+- AWS Region: ap-south-1
+- Production: Not currently provisioned
+
+The development backend and database are automatically stopped during weekends to reduce AWS compute costs.
 
 ### Current AWS Architecture
 
-- Terraform infrastructure organized into twelve reusable modules.
-- Independent backend and frontend GitHub Actions workflows.
-- GitHub OIDC authentication without long-lived AWS access keys in GitHub Actions.
-- Docker containerization and Amazon ECR image registry.
-- Amazon EC2, Nginx and RDS PostgreSQL.
-- Amazon S3 and CloudFront frontend hosting.
-- AWS Systems Manager deployment automation.
-- Parameter Store and Secrets Manager integration.
-- CloudWatch monitoring, security notifications and AWS Budgets.
-- Automated container rollback and reboot recovery.
+- Infrastructure as Code using 14 reusable Terraform modules.
+- Amazon VPC with public and private subnets across two Availability Zones.
+- Amazon EC2 running Docker and Nginx.
+- Amazon RDS PostgreSQL in private subnets.
+- Amazon S3 and CloudFront for frontend hosting.
+- Amazon ECR for container image storage.
+- GitHub Actions for independent frontend and backend CI/CD.
+- GitHub OIDC for temporary AWS authentication.
+- AWS Systems Manager for remote access and deployment automation.
+- AWS Secrets Manager for application credentials.
+- AWS Systems Manager Parameter Store for application configuration.
+- Amazon CloudWatch for monitoring, logging and alarms.
+- AWS CloudTrail and EventBridge for security auditing.
+- AWS Budgets and standardized resource tagging.
+- EventBridge Scheduler for automated weekend cost optimization.
+- Amazon S3 Gateway VPC Endpoint.
+- Optional Secrets Manager Interface VPC Endpoint.
+- Native Amazon S3 Terraform state locking.
 
-Development is active. Production infrastructure is not currently provisioned, and production deployment remains disabled.
+### Implementation and Validation
+
+| Phase | Implementation | Status |
+|---|---|---|
+| 1 | AWS networking and foundational infrastructure | Completed |
+| 2 | Application infrastructure and deployment | Completed |
+| 3 | Automated CI/CD and rollback validation | Completed - historical architecture |
+| 4 | Monitoring, security and budget management | Completed |
+| 5 | Multi-environment infrastructure | Completed - production subsequently removed |
+| 6 | Custom domain and certificate configuration | Deferred |
+| 7 | Systems Manager Parameter Store | Completed |
+| 8 | Docker and Amazon ECR | Completed |
+| 9 | GitHub Actions and legacy CI/CD retirement | Completed |
+| 10 | Terraform modularization | Completed |
+| 11 | AWS cost optimization and resource tagging | Completed |
+| 11 Addendum | Automated weekend scheduling | Completed |
+| 12 | VPC endpoints and private connectivity | Completed |
+
+### Environment Separation
+
+| Configuration | Development | Production |
+|---|---|---|
+| GitHub branch | develop | main |
+| GitHub environment | dev | prod |
+| Terraform workspace | dev | prod |
+| Infrastructure status | Provisioned | Not provisioned |
+| Automatic deployment | Enabled | Disabled |
+
+Production infrastructure was temporarily provisioned and validated during Phase 5 before being removed to control costs.
+
+Production deployment remains protected by repository-level and environment-level release gates.
+
+### Cost Optimization
+
+- Standardized Project, Environment, Owner and ManagedBy resource tags.
+- Activated AWS cost allocation tags.
+- AWS Budget monitoring and email notifications.
+- AWS Cost Explorer analysis.
+- EC2 and RDS rightsizing assessments.
+- Reserved Instance pricing comparisons without purchasing commitments.
+- Storage and image lifecycle management.
+- Automated weekend shutdown and startup.
+
+| Scheduled Action | Time (IST) |
+|---|---|
+| Stop development EC2 and RDS | Friday, 18:30 |
+| Start development EC2 and RDS | Monday, 10:00 |
+
+Estimated weekend scheduling savings:
+
+- USD 10.59 per month.
+- USD 127.08 per year.
+- Approximately 37.8% reduction in scheduled compute running hours.
+
+These estimates exclude storage, backups, public IPv4 charges and other continuing AWS charges.
 
 ### Documentation
 
-- [Deployment guide](docs/DEPLOYMENT.md)
-- [Phase 3 CI/CD](docs/phase3-cicd.md)
-- [Phase 3 validation evidence](docs/phase3-validation.md)
-- [Terraform infrastructure](terraform/README.md)
-- [Phase 4 - Monitoring, Security and Cost Management](docs/phase4-monitoring-security.md)
+- [AWS Deployment Guide](docs/DEPLOYMENT.md)
+- [Terraform Infrastructure](terraform/README.md)
+- [Phase 3 - CI/CD](docs/phase3-cicd.md)
+- [Phase 3 - Validation](docs/phase3-validation.md)
+- [Phase 4 - Monitoring and Security](docs/phase4-monitoring-security.md)
 - [Phase 5 - Multi-Environment Infrastructure](docs/phase5-validation.md)
 - [Phase 7 - Parameter Store](docs/phase7-parameter-store.md)
 - [Phase 8 - Docker and ECR](docs/phase8-docker-ecr.md)
 - [Phase 9 - GitHub Actions](docs/phase9-github-actions.md)
 - [Phase 10 - Terraform Modularization](docs/phase10-terraform-modularization.md)
+- [Phase 11 - AWS Cost Report](docs/COST-REPORT.md)
+- [Phase 12 - VPC Endpoints](docs/phase12-vpc-endpoints.md)
+- [Implementation Screenshots](screenshots/)
+- [AWS Architecture Diagrams](docs/ARCHITECTURE.md)
+- [Final Capstone Validation](docs/FINAL-VALIDATION.md)
 
-### Phase 3 results
+### Security and Operational Validation
 
-- Backend and frontend pipelines automatically triggered and independently validated.
-- 26 unit tests passed.
-- CodeDeploy automatic rollback demonstrated.
-- Development Terraform plan reports no changes.
-- Successful pipeline and application screenshots retained.
+- GitHub OIDC authentication.
+- IAM role-based AWS access.
+- Private PostgreSQL database.
+- Secrets Manager credential storage.
+- ECR image vulnerability scanning.
+- Non-root backend container execution.
+- Automated container rollback.
+- EC2 reboot and weekend recovery validation.
+- CloudTrail private endpoint verification.
+- Terraform zero-drift validation.
+- Git history secret scanning using Gitleaks.
 
-## Phase 4 — Monitoring, Security and Cost Management
+### Known Limitations
 
-The development environment includes:
-
-- CloudWatch Agent, centralized logs and dashboards.
-- CPU, memory and Nginx error alarms.
-- SNS email notifications.
-- CloudTrail security auditing.
-- EventBridge security event notifications.
-- AccessDenied threshold monitoring.
-- AWS Budget cost monitoring.
-
-See [Phase 4 implementation and validation](docs/phase4-monitoring-security.md).
-
-### Phase 5 - Multi-Environment Infrastructure
-
-Completed on December 9, 2026.
-
-- Independent development and production Terraform workspaces.
-- Environment-specific infrastructure and safety guards.
-- Automated production frontend and backend CI/CD.
-- Database isolation and application functionality validation.
-- Automated EC2 bootstrap and reboot recovery.
-- Independent monitoring and alerting.
-- Successful Terraform zero-drift validation.
-- Temporary production infrastructure destroyed after validation.
-- Development environment preserved.
-
-[Phase 5 Implementation and Validation](docs/phase5-validation.md)
+- Development uses a single EC2 backend instance.
+- Backend availability is intentionally suspended during scheduled weekends.
+- Production infrastructure is not currently running.
+- Custom domain configuration and origin-side HTTPS remain outstanding.
+- Container rollback does not automatically reverse database migrations.
+- The Secrets Manager interface endpoint was validated and removed to avoid recurring charges. The S3 gateway endpoint remains active.

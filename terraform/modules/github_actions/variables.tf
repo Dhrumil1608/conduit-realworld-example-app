@@ -62,3 +62,8 @@ variable "deployment_script_path" {
   description = "Path to the backend container deployment script"
   type        = string
 }
+
+variable "github_oidc_subject_prefix" {
+  description = "Exact GitHub repository identity permitted to assume the deployment role"
+  type        = string
+}
