@@ -35,3 +35,13 @@ monitoring_log_retention_days = 14
 create_account_resources      = true
 monthly_budget_amount         = 5
 environment                   = "dev"
+
+# Phase 7 - Parameter Store
+app_parameters = {
+  PORT        = "3001"
+  LOG_LEVEL   = "debug"
+  ENVIRONMENT = "dev"
+}
+
+# Replace with the exact OIDC repository subject prefix.
+github_oidc_subject_prefix = "repo:YOUR_GITHUB_USERNAME@123456/conduit-realworld-example-app@123456789"

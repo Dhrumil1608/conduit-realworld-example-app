@@ -1,0 +1,271 @@
+name: Backend CI/CD
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+    paths:
+      - 'backend/**'
+      - 'frontend/package.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vitest.config.*'
+      - '.dockerignore'
+      - 'scripts/deploy-container.sh'
+      - '.github/workflows/backend.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conduit-backend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    if: >-
+      github.ref == 'refs/heads/develop' ||
+      (github.ref == 'refs/heads/main' &&
+      vars.ENABLE_PROD_RELEASE == 'true')
+    runs-on: ubuntu-24.04
+    environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
+    timeout-minutes: 35
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+
+      - name: Verify production deployment gate
+        if: github.ref == 'refs/heads/main'
+        env:
+          DEPLOY_ENABLED: ${{ vars.BACKEND_DEPLOY_ENABLED }}
+        run: |
+          if [ "$DEPLOY_ENABLED" != "true" ]; then
+            echo "Production backend deployment is disabled."
+            exit 1
+          fi
+      - name: Checkout source code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+
+      - name: Verify runtime versions
+        run: |
+          node --version
+          npm --version
+          docker --version
+
+      - name: Install project dependencies
+        run: npm ci --include=dev
+
+      - name: Run backend unit tests
+        run: npm run test -- --run --project backend
+
+      - name: Validate backend JavaScript
+        run: node --check backend/index.js
+
+      - name: Build backend Docker image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            --file backend/Dockerfile \
+            --tag "conduit-backend:$GITHUB_SHA" \
+            .
+
+      - name: Validate Docker image
+        run: |
+          docker image inspect "conduit-backend:$GITHUB_SHA" \
+            --format 'OS: {{.Os}} | Architecture: {{.Architecture}} | User: {{.Config.User}}'
+
+          docker run --rm --network none \
+            "conduit-backend:$GITHUB_SHA" node --version
+
+          docker run --rm --network none \
+            "conduit-backend:$GITHUB_SHA" id
+
+          test "$(docker image inspect \
+            "conduit-backend:$GITHUB_SHA" \
+            --format '{{.Config.User}}')" = "node"
+
+      - name: Verify AWS account configuration
+        env:
+          AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+        run: |
+          if [[ ! "$AWS_ACCOUNT_ID" =~ ^[0-9]{12}$ ]]; then
+            echo "Missing or invalid AWS_ACCOUNT_ID configuration."
+            exit 1
+          fi
+
+      - name: Authenticate to AWS using OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
+          role-session-name: conduit-backend-${{ github.run_id }}
+
+      - name: Verify AWS identity
+        run: |
+          aws sts get-caller-identity \
+            --query '{Account:Account,Arn:Arn}' \
+            --output table
+
+      - name: Publish immutable image to ECR
+        env:
+          ECR_REPOSITORY_URL: ${{ vars.ECR_REPOSITORY_URL }}
+          AWS_PAGER: ''
+        run: |
+          set -euo pipefail
+
+          REGISTRY="${ECR_REPOSITORY_URL%%/*}"
+          REPOSITORY="${ECR_REPOSITORY_URL#*/}"
+          IMAGE="$ECR_REPOSITORY_URL:$GITHUB_SHA"
+
+          RESULT=$(aws ecr batch-get-image \
+            --repository-name "$REPOSITORY" \
+            --image-ids imageTag="$GITHUB_SHA" \
+            --output json)
+
+          if jq -e '.images | length == 1' <<< "$RESULT" >/dev/null; then
+            echo "Immutable image already exists. Reusing it."
+          elif jq -e '
+            (.images | length == 0) and
+            (.failures | length == 1) and
+            (.failures[0].failureCode == "ImageNotFound")
+          ' <<< "$RESULT" >/dev/null; then
+
+            export DOCKER_CONFIG=$(mktemp -d)
+            trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+
+            aws ecr get-login-password |
+              docker login --username AWS \
+                --password-stdin "$REGISTRY"
+
+            docker tag "conduit-backend:$GITHUB_SHA" "$IMAGE"
+            docker push "$IMAGE"
+
+            docker logout "$REGISTRY"
+          else
+            echo "Unexpected ECR response."
+            exit 1
+          fi
+
+          aws ecr describe-images \
+            --repository-name "$REPOSITORY" \
+            --image-ids imageTag="$GITHUB_SHA" \
+            --query 'imageDetails[0].{Tags:imageTags,Digest:imageDigest,Size:imageSizeInBytes}' \
+            --output json
+
+      - name: Execute SSM deployment document
+        env:
+          EC2_NAME_TAG: ${{ vars.EC2_NAME_TAG }}
+          SSM_DEPLOY_DOCUMENT: ${{ vars.SSM_DEPLOY_DOCUMENT }}
+          DEPLOY_ENABLED: ${{ vars.BACKEND_DEPLOY_ENABLED }}
+          AWS_PAGER: ''
+        run: |
+          set -euo pipefail
+
+          INSTANCES=$(aws ec2 describe-instances \
+            --filters \
+              "Name=tag:Name,Values=$EC2_NAME_TAG" \
+              "Name=instance-state-name,Values=running" \
+            --query 'Reservations[].Instances[].InstanceId' \
+            --output json)
+
+          INSTANCE_ID=$(jq -er '
+            select(length == 1) | .[0]
+          ' <<< "$INSTANCES")
+
+          echo "Target instance: $INSTANCE_ID"
+
+          MODE="validate"
+
+          if [ "$DEPLOY_ENABLED" = "true" ]; then
+            MODE="deploy"
+          fi
+
+          echo "Deployment mode: $MODE"
+
+          COMMAND_ID=$(aws ssm send-command \
+            --document-name "$SSM_DEPLOY_DOCUMENT" \
+            --instance-ids "$INSTANCE_ID" \
+            --parameters "ImageTag=$GITHUB_SHA,Mode=$MODE" \
+            --timeout-seconds 120 \
+            --query 'Command.CommandId' \
+            --output text)
+
+          echo "SSM command ID: $COMMAND_ID"
+
+          for attempt in $(seq 1 210); do
+
+            if RESULT=$(aws ssm get-command-invocation \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$INSTANCE_ID" \
+              --output json 2>ssm-error.txt); then
+
+              STATUS=$(jq -r '.Status' <<< "$RESULT")
+
+              echo "SSM status: $STATUS"
+
+              case "$STATUS" in
+                Success)
+                  jq '{
+                    Status,
+                    ResponseCode,
+                    StandardOutputContent,
+                    StandardErrorContent
+                  }' <<< "$RESULT"
+
+                  jq -e '.ResponseCode == 0' \
+                    <<< "$RESULT" >/dev/null
+
+                  exit 0
+                  ;;
+
+                Pending|InProgress|Delayed|Cancelling)
+                  sleep 5
+                  ;;
+
+                *)
+                  jq '{
+                    Status,
+                    ResponseCode,
+                    StandardErrorContent
+                  }' <<< "$RESULT"
+                  exit 1
+                  ;;
+              esac
+
+            elif grep -q 'InvocationDoesNotExist' ssm-error.txt; then
+              sleep 5
+
+            else
+              cat ssm-error.txt
+              exit 1
+            fi
+          done
+
+          echo "SSM command polling timed out."
+          exit 1
+
+      - name: Verify backend application health
+        env:
+          APPLICATION_URL: ${{ vars.APPLICATION_URL }}
+        run: |
+          curl -fsS \
+            --retry 5 \
+            --max-time 20 \
+            "$APPLICATION_URL/api/tags" |
+            jq -e '.tags | type == "array"'
+
+          echo "Backend API health validation passed."

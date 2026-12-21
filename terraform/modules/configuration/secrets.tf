@@ -1,0 +1,47 @@
+# Generate a secure JWT signing key.
+resource "random_password" "jwt" {
+  length  = 48
+  special = false
+}
+
+# Database credentials secret.
+resource "aws_secretsmanager_secret" "db" {
+  name                    = "conduit/${var.environment}/db"
+  recovery_window_in_days = var.secret_recovery_days
+
+  tags = {
+    Name = "conduit-${var.environment}-db-secret"
+  }
+}
+
+# Database credentials secret value.
+resource "aws_secretsmanager_secret_version" "db" {
+  secret_id = aws_secretsmanager_secret.db.id
+
+  secret_string = jsonencode({
+    username = var.db_username
+    password = var.db_password
+    host     = var.db_endpoint
+    port     = var.db_port
+    dbname   = var.db_name
+  })
+}
+
+# Application secret.
+resource "aws_secretsmanager_secret" "app" {
+  name                    = "conduit/${var.environment}/app"
+  recovery_window_in_days = var.secret_recovery_days
+
+  tags = {
+    Name = "conduit-${var.environment}-app-secret"
+  }
+}
+
+# Application secret value.
+resource "aws_secretsmanager_secret_version" "app" {
+  secret_id = aws_secretsmanager_secret.app.id
+
+  secret_string = jsonencode({
+    JWT_KEY = random_password.jwt.result
+  })
+}

@@ -154,3 +154,25 @@ variable "environment" {
     error_message = "Environment must be dev or prod."
   }
 }
+
+# Phase 7 - Non-secret application configuration.
+variable "app_parameters" {
+  description = "Non-secret application settings stored in SSM Parameter Store"
+  type        = map(string)
+
+  validation {
+    condition = (
+      length(var.app_parameters) == 3 &&
+      lookup(var.app_parameters, "PORT", "") == "3001" &&
+      contains(
+        ["debug", "info", "warn", "error"],
+        lookup(var.app_parameters, "LOG_LEVEL", "")
+      ) &&
+      contains(
+        ["dev", "prod"],
+        lookup(var.app_parameters, "ENVIRONMENT", "")
+      )
+    )
+    error_message = "Provide PORT=3001, a supported LOG_LEVEL, and ENVIRONMENT=dev or prod."
+  }
+}

@@ -1,0 +1,56 @@
+name: conduit-phase8
+
+x-backend-environment: &backend-environment
+  NODE_ENV: production
+  PORT: "3001"
+  ENVIRONMENT: dev
+  LOG_LEVEL: debug
+  JWT_KEY: ${LOCAL_JWT_KEY:?Set LOCAL_JWT_KEY}
+  PROD_DB_USERNAME: conduit_local
+  PROD_DB_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD}
+  PROD_DB_NAME: conduit_local
+  PROD_DB_HOSTNAME: db
+  PROD_DB_DIALECT: postgres
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: conduit_local
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:?Set LOCAL_DB_PASSWORD}
+      POSTGRES_DB: conduit_local
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conduit_local -d conduit_local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    image: ${BACKEND_IMAGE:-conduit-backend:phase8-local}
+    environment: *backend-environment
+    command: ["node", "/app/node_modules/sequelize-cli/lib/sequelize", "db:migrate", "--env", "production"]
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    image: ${BACKEND_IMAGE:-conduit-backend:phase8-local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment: *backend-environment
+    ports:
+      - "127.0.0.1:3301:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:

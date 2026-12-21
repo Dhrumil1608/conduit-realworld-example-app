@@ -1,0 +1,228 @@
+#!/bin/bash
+set -euo pipefail
+
+exec > >(tee -a /var/log/user-data.log) 2>&1
+
+export DEBIAN_FRONTEND=noninteractive
+export NEEDRESTART_MODE=l
+
+echo "===== CONDUIT DOCKER SERVER BOOTSTRAP ====="
+
+# Environment metadata.
+mkdir -p /etc/conduit
+
+cat > /etc/conduit/conduit.env <<EOF
+AWS_REGION=${aws_region}
+ENVIRONMENT=${environment}
+PROJECT_NAME=${project_name}
+EOF
+
+chmod 644 /etc/conduit/conduit.env
+source /etc/conduit/conduit.env
+
+# Wait for network connectivity.
+echo "===== WAITING FOR NETWORK CONNECTIVITY ====="
+
+network_ready=false
+
+for attempt in $(seq 1 30); do
+  echo "Network connectivity attempt $attempt of 30"
+
+  if apt-get \
+    -o Acquire::Retries=1 \
+    -o Acquire::http::Timeout=10 \
+    -o Acquire::https::Timeout=10 \
+    -o APT::Update::Error-Mode=any \
+    update; then
+
+    network_ready=true
+    break
+  fi
+
+  sleep 10
+done
+
+if [ "$network_ready" != "true" ]; then
+  echo "ERROR: Package repositories are unreachable."
+  exit 1
+fi
+
+echo "===== NETWORK CONNECTIVITY CONFIRMED ====="
+
+# Install operating system dependencies.
+apt-get install -y \
+  ca-certificates \
+  curl \
+  unzip \
+  jq \
+  nginx \
+  postgresql-client
+
+# Configure persistent swap.
+echo "===== CONFIGURE SWAP ====="
+
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+fi
+
+if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
+  swapon /swapfile
+fi
+
+if ! grep -q '^/swapfile ' /etc/fstab; then
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# Install AWS CLI v2.
+echo "===== INSTALL AWS CLI ====="
+
+if ! command -v aws >/dev/null 2>&1; then
+  curl -fsSL --retry 3 \
+    https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip \
+    -o /tmp/awscliv2.zip
+
+  unzip -q /tmp/awscliv2.zip -d /tmp/awscli-install
+
+  /tmp/awscli-install/aws/install
+
+  rm -rf /tmp/awscli-install /tmp/awscliv2.zip
+fi
+
+# Configure Docker package repository.
+echo "===== CONFIGURE DOCKER REPOSITORY ====="
+
+install -m 0755 -d /etc/apt/keyrings
+
+curl -fsSL --retry 3 \
+  https://download.docker.com/linux/ubuntu/gpg \
+  -o /etc/apt/keyrings/docker.asc
+
+chmod a+r /etc/apt/keyrings/docker.asc
+
+. /etc/os-release
+
+cat > /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $${UBUNTU_CODENAME:-$VERSION_CODENAME}
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+
+apt-get update
+
+# Install Docker Engine.
+echo "===== INSTALL DOCKER ENGINE ====="
+
+apt-get install -y \
+  docker-ce \
+  docker-ce-cli \
+  containerd.io
+
+systemctl enable --now containerd
+systemctl enable --now docker
+
+# Configure application directories.
+install -d -o root -g root -m 0755 /opt/conduit
+install -d -o root -g root -m 0755 /var/log/conduit
+
+# Configure Nginx reverse proxy.
+echo "===== CONFIGURE NGINX ====="
+
+cat > /etc/nginx/sites-available/conduit <<'EOF'
+server {
+    listen 80 default_server;
+    server_name _;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location = /health {
+        return 200 "ok\n";
+    }
+
+    location / {
+        return 404;
+    }
+}
+EOF
+
+rm -f /etc/nginx/sites-enabled/default
+
+ln -sfn \
+  /etc/nginx/sites-available/conduit \
+  /etc/nginx/sites-enabled/conduit
+
+nginx -t
+
+systemctl enable nginx
+systemctl restart nginx
+
+# Install CloudWatch Agent.
+echo "===== CONFIGURE CLOUDWATCH MONITORING ====="
+
+if ! dpkg-query -W amazon-cloudwatch-agent >/dev/null 2>&1; then
+  curl -fsSL --retry 3 \
+    https://amazoncloudwatch-agent.s3.amazonaws.com/ubuntu/amd64/latest/amazon-cloudwatch-agent.deb \
+    -o /tmp/amazon-cloudwatch-agent.deb
+
+  dpkg -i /tmp/amazon-cloudwatch-agent.deb
+
+  rm -f /tmp/amazon-cloudwatch-agent.deb
+fi
+
+cat > /opt/aws/amazon-cloudwatch-agent/etc/conduit-config.json <<'CWEOF'
+${cloudwatch_agent_config}
+CWEOF
+
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config \
+  -m ec2 \
+  -s \
+  -c file:/opt/aws/amazon-cloudwatch-agent/etc/conduit-config.json
+
+systemctl enable amazon-cloudwatch-agent
+
+# Validate Systems Manager Agent.
+echo "===== VALIDATE SSM AGENT ====="
+
+if systemctl is-active --quiet snap.amazon-ssm-agent.amazon-ssm-agent.service; then
+  echo "SSM Agent snap service is active."
+elif systemctl is-active --quiet amazon-ssm-agent.service; then
+  echo "SSM Agent service is active."
+else
+  echo "ERROR: SSM Agent is not active."
+  exit 1
+fi
+
+# Final software and service validation.
+echo "===== FINAL SOFTWARE VALIDATION ====="
+
+docker --version
+aws --version
+jq --version
+psql --version
+nginx -v
+
+systemctl is-active docker
+systemctl is-active containerd
+systemctl is-active nginx
+systemctl is-active amazon-cloudwatch-agent
+
+systemctl is-enabled docker
+
+curl -fsS http://127.0.0.1/health
+echo
+
+echo "===== CONDUIT DOCKER BOOTSTRAP COMPLETED ====="
+echo "Server ready for GitHub Actions deployment through SSM."

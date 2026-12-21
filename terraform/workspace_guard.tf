@@ -21,5 +21,15 @@ resource "terraform_data" "workspace_guard" {
       condition     = var.create_account_resources == (terraform.workspace == "dev")
       error_message = "Shared account-level resources must be managed by the dev workspace only."
     }
+
+    precondition {
+      condition = lookup(
+        var.app_parameters,
+        "ENVIRONMENT",
+        ""
+      ) == terraform.workspace
+
+      error_message = "Application parameter ENVIRONMENT must match the selected workspace."
+    }
   }
 }
