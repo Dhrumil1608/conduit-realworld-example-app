@@ -113,11 +113,12 @@ module "configuration" {
 module "github_actions" {
   source = "./modules/github_actions"
 
-  common_name              = local.common_name
-  project_name             = var.project_name
-  environment              = local.environment
-  aws_region               = var.aws_region
-  create_account_resources = var.create_account_resources
+  github_oidc_subject_prefix = var.github_oidc_subject_prefix
+  common_name                = local.common_name
+  project_name               = var.project_name
+  environment                = local.environment
+  aws_region                 = var.aws_region
+  create_account_resources   = var.create_account_resources
 
   partition  = data.aws_partition.current.partition
   account_id = data.aws_caller_identity.current.account_id

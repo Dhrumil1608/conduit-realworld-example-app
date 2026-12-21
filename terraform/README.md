@@ -4,7 +4,7 @@
 
 Terraform manages the AWS infrastructure required to deploy and operate the Conduit RealWorld application.
 
-Phase 10 reorganized the infrastructure into twelve reusable Terraform modules while preserving the existing development infrastructure.
+Phase 10 reorganized the infrastructure into twelve reusable Terraform modules while preserving existing development resources. Phases 11 and 12 introduced two additional modules, bringing the current total to fourteen.
 
 ## Module Inventory
 
@@ -22,6 +22,8 @@ Phase 10 reorganized the infrastructure into twelve reusable Terraform modules w
 | monitoring | CloudWatch logs, metrics, alarms and notifications |
 | security | Security monitoring and event rules |
 | cost_management | AWS budget monitoring |
+| weekend_scheduler | Automated development EC2 and RDS weekend stop/start schedules |
+| vpc_endpoints | S3 gateway and optional Secrets Manager interface endpoints |
 
 ## Root Module
 
@@ -63,11 +65,13 @@ Review the complete plan before applying any changes.
 
 ## State Management
 
-Remote Terraform state is stored in Amazon S3 with DynamoDB-based locking.
+Remote Terraform state is stored in Amazon S3 using native S3 state locking with `use_lockfile = true`.
 
-Migration to S3 native locking is planned as a maintenance improvement.
+Separate Terraform workspaces isolate development and production state.
 
 Historical moved blocks must be preserved to support safe migration of existing Terraform environments.
+
+Terraform state files, backend configuration containing environment-specific values and saved Terraform plans must not be committed to Git.
 
 ## Phase 10 Validation Baseline
 
@@ -87,3 +91,5 @@ Final Terraform validation confirmed zero infrastructure drift.
 - [AWS Deployment Guide](../docs/DEPLOYMENT.md)
 - [Phase 9 - GitHub Actions](../docs/phase9-github-actions.md)
 - [Phase 10 - Terraform Modularization](../docs/phase10-terraform-modularization.md)
+- [Phase 11 - AWS Cost Report](../docs/COST-REPORT.md)
+- [Phase 12 - VPC Endpoints](../docs/phase12-vpc-endpoints.md)

@@ -4,7 +4,7 @@
 locals {
   github_oidc_host = "token.actions.githubusercontent.com"
 
-  github_oidc_subject_prefix = "repo:Dhrumil1608@318499174/conduit-realworld-example-app@1468708797"
+  github_oidc_subject_prefix = var.github_oidc_subject_prefix
 
   github_oidc_provider_arn = "arn:${var.partition}:iam::${var.account_id}:oidc-provider/${local.github_oidc_host}"
 }
