@@ -222,3 +222,63 @@ Evidence filenames are a proposed capture checklist, not a claim that the screen
 - AWS Price List API: https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_pricing_GetProducts.html
 - AWS Trusted Advisor: https://docs.aws.amazon.com/awssupport/latest/user/get-started-with-aws-trusted-advisor.html
 - Project evidence: Cost Explorer CSV exports, Compute Optimizer findings, CloudWatch metrics, Trusted Advisor workbook, AWS CLI pricing/inventory output, Terraform plan/apply logs and final health checks collected during Phase 11.
+
+## 12. Automated weekend cost optimization
+
+Implemented Terraform-managed Amazon EventBridge Scheduler
+
+for the development EC2 and RDS instances.
+
+| Configuration | Value |
+|---|---|
+| Automatic shutdown | Friday, 18:30 IST |
+| Automatic startup | Monday, 10:00 IST |
+| Time zone | Asia/Kolkata |
+| Weekly scheduled downtime | 63.5 hours |
+| Estimated compute cost reduction | 37.8% |
+| Estimated monthly compute savings | $10.59 |
+| Estimated annual compute savings | $127.08 |
+
+IAM permissions are restricted to the development EC2
+
+and RDS resources.
+
+Storage, public IPv4 and Secrets Manager charges continue
+
+during scheduled downtime.
+
+### First automatic execution validation
+
+| Operation | Actual execution time (IST) |
+|---|---|
+| EC2 shutdown | 18 December 2026, 18:30:17 |
+| RDS shutdown | 18 December 2026, 18:30:25 |
+| EC2 startup | 21 December 2026, 10:00:06 |
+| RDS startup | 21 December 2026, 10:00:49 |
+| Docker backend startup | 21 December 2026, 10:03:11 |
+
+CloudTrail recorded all four scheduled API operations.
+
+EC2 status checks passed, RDS became available, Docker recovered
+
+automatically, no failed system services were detected, and
+
+both frontend and backend health checks passed.
+
+Terraform post-deployment validation confirmed zero
+
+infrastructure drift.
+
+The savings figures represent estimated compute cost reductions
+
+based on hourly pricing and scheduled downtime. Actual
+
+billing savings may differ.
+
+### Evidence
+
+- [Weekend scheduler configuration](../screenshots/phase11-weekend-scheduler-configuration.png)
+
+- [Automatic execution validation](../screenshots/phase11-weekend-scheduler-execution.png)
+
+- [Application recovery validation](../screenshots/phase11-weekend-scheduler-recovery.png)
