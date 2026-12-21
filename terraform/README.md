@@ -4,26 +4,27 @@
 
 Terraform manages the AWS infrastructure required to deploy and operate the Conduit RealWorld application.
 
-Phase 10 reorganized the infrastructure into twelve reusable Terraform modules while preserving existing development resources. Phases 11 and 12 introduced two additional modules, bringing the current total to fourteen.
+The current layout groups the original implementation modules into the six
+core capstone modules and one account-baseline module. The nested modules
+retain the existing infrastructure definitions.
 
 ## Module Inventory
 
-| Module | Responsibility |
+| Core module | Nested implementation and responsibility |
 |---|---|
-| networking | VPC, subnets, internet gateway and route tables |
-| security_groups | EC2 and RDS network access controls |
-| compute | EC2, Elastic IP and server bootstrap |
-| database | PostgreSQL RDS instance and database configuration |
-| frontend | S3 frontend hosting and CloudFront |
-| iam | EC2 IAM roles, permissions and instance profile |
-| ecr | Backend container repository and lifecycle policy |
-| configuration | Parameter Store and Secrets Manager |
-| github_actions | GitHub OIDC, deployment IAM and SSM deployment document |
+| vpc | networking, security_groups, vpc_endpoints |
+| ec2 | compute, iam, weekend_scheduler |
+| rds | database, configuration |
+| s3-cloudfront | S3 frontend hosting and CloudFront |
 | monitoring | CloudWatch logs, metrics, alarms and notifications |
-| security | Security monitoring and event rules |
-| cost_management | AWS budget monitoring |
-| weekend_scheduler | Automated development EC2 and RDS weekend stop/start schedules |
-| vpc_endpoints | S3 gateway and optional Secrets Manager interface endpoints |
+| cicd | ecr, github_actions, legacy_pipeline (disabled by default) |
+| account-baseline | security and cost_management (shared account resources) |
+
+The root module calls six core modules plus account-baseline. The
+`moved-core-modules.tf` declarations map the prior module addresses to
+their new locations without requiring replacement of AWS resources. Review
+the plan and require zero managed-resource additions, changes and
+destructions before applying these address migrations.
 
 ## Root Module
 
@@ -73,7 +74,7 @@ Historical moved blocks must be preserved to support safe migration of existing 
 
 Terraform state files, backend configuration containing environment-specific values and saved Terraform plans must not be committed to Git.
 
-## Phase 10 Validation Baseline
+## Historical Phase 10 Validation Baseline
 
 - Terraform modules: 12
 - Total state entries: 116
