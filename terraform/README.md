@@ -65,7 +65,7 @@ Review the complete plan before applying any changes.
 
 ## State Management
 
-Remote Terraform state is stored in Amazon S3 using native S3 state locking with `use_lockfile = true`.
+Remote Terraform state is stored in Amazon S3 using the conduit-tf-locks DynamoDB table for state locking, as required by the capstone. The DynamoDB locking deprecation warning is expected.
 
 Separate Terraform workspaces isolate development and production state.
 

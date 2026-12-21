@@ -47,10 +47,10 @@ key                  = "conduit/dev/terraform.tfstate"
 region               = "ap-south-1"
 workspace_key_prefix = "env:"
 encrypt              = true
-use_lockfile         = true
+dynamodb_table       = "conduit-tf-locks"
 ```
 
-Restrict state and lock access to authorized Terraform operators. Native S3 locking is used; no new DynamoDB table is required. Non-default workspace state is stored under the workspace prefix and name; do not alter these for existing state. State and saved plans can contain credentials and must never be published.
+Restrict state and lock access to authorized Terraform operators. DynamoDB state locking is used as required by the capstone. The existing conduit-tf-locks table has a String partition key named LockID. Create this table before initialization when deploying into a fresh account. The Terraform deprecation warning is expected. Non-default workspace state is stored under the workspace prefix and name; do not alter these for existing state. State and saved plans can contain credentials and must never be published.
 
 If the AWS account already has a GitHub OIDC provider or other shared resources, reconcile their ownership before applying; do not create duplicate providers.
 
