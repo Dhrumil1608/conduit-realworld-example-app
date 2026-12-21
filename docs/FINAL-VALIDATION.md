@@ -32,7 +32,7 @@ This report records the final pre-merge validation of the development environmen
 | 6 | Custom domain and HTTPS | Partially completed |
 | 7 | SSM Parameter Store integration | Completed |
 | 8 | Docker and Amazon ECR | Completed |
-| 9 | GitHub Actions, OIDC and legacy CI/CD retirement | Completed |
+| 9 | GitHub Actions, OIDC and disabled legacy CI/CD | Completed |
 | 10 | Terraform modularization | Completed |
 | 11 | AWS cost optimization | Completed |
 | 11 Addendum | Automated weekend scheduling | Completed |
@@ -263,7 +263,7 @@ Implemented cost optimization measures include:
 
 - S3 lifecycle configuration review.
 
-- Retirement of legacy AWS CI/CD infrastructure.
+- Retention of legacy AWS CI/CD configuration with enable_codepipeline = false.
 
 - Automated EC2 and RDS weekend scheduling.
 
@@ -406,4 +406,4 @@ The project is ready for final repository review and development release validat
 - Production deployment safeguards remain disabled.
 - Phase 6 custom domain and HTTPS configuration remains deferred.
 - Final production application deployment and validation remain outstanding.
-- The existing 14-module architecture and GitHub Actions implementation are retained for instructor review; legacy CI/CD configuration was retired rather than retained as an optional disabled implementation.
+- Legacy AWS CI/CD configuration has been restored as an optional disabled module. Development Terraform reports zero drift with all 124 existing state entries preserved. GitHub Actions remains the active deployment mechanism.

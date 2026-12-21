@@ -93,3 +93,22 @@ Final Terraform validation confirmed zero infrastructure drift.
 - [Phase 10 - Terraform Modularization](../docs/phase10-terraform-modularization.md)
 - [Phase 11 - AWS Cost Report](../docs/COST-REPORT.md)
 - [Phase 12 - VPC Endpoints](../docs/phase12-vpc-endpoints.md)
+
+## Legacy AWS CI/CD
+
+The original CodePipeline, CodeBuild and CodeDeploy configuration
+is retained for capstone requirement alignment.
+
+Both environments use `enable_codepipeline = false`.
+
+The original BuildSpec, AppSpec, PM2 configuration and deployment
+scripts are retained for historical comparison. GitHub Actions,
+OIDC, Docker, ECR and SSM remain the active deployment architecture.
+
+The legacy pipeline requires a compatible PM2/CodeDeploy host and
+GitHub connection approval before it can be used. It must not be
+enabled alongside the active Docker-based deployment.
+
+Validation confirmed zero infrastructure drift, 124 existing
+development state entries, and no active CodePipeline, CodeBuild
+or CodeDeploy resources.

@@ -179,7 +179,7 @@ The development backend and database are automatically stopped during weekends t
 | 6 | Custom domain and certificate configuration | Deferred |
 | 7 | Systems Manager Parameter Store | Completed |
 | 8 | Docker and Amazon ECR | Completed |
-| 9 | GitHub Actions and legacy CI/CD retirement | Completed |
+| 9 | GitHub Actions and disabled legacy CI/CD | Completed |
 | 10 | Terraform modularization | Completed |
 | 11 | AWS cost optimization and resource tagging | Completed |
 | 11 Addendum | Automated weekend scheduling | Completed |
