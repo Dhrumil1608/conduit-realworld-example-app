@@ -197,7 +197,7 @@ Implemented security controls include:
 
 - Restricted security groups.
 
-- Native S3 Terraform state locking.
+- DynamoDB Terraform state locking restored and validated with zero infrastructure drift.
 
 - Historical Git secret scanning.
 
