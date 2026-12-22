@@ -115,7 +115,7 @@ Wait for EC2 bootstrap, RDS availability and CloudFront deployment. Confirm the 
 
 ## 5. Configure GitHub Actions
 
-Create environments dev and prod in Settings > Environments. Restrict dev to develop and prod to main, with appropriate protection/approval rules where supported. Set repository variable ENABLE_PROD_RELEASE to false.
+Create environments dev and prod in Settings > Environments. Restrict dev to develop and prod to main, with appropriate protection/approval rules where supported. For a new deployment, initially set repository variable ENABLE_PROD_RELEASE to false until the production infrastructure and configuration have been validated.
 
 Read Terraform outputs from the correct workspace:
 
@@ -146,7 +146,7 @@ Configure environment variables in dev:
 | BACKEND_DEPLOY_ENABLED | true when approved |
 | FRONTEND_DEPLOY_ENABLED | true when approved |
 
-Add environment secret AWS_ROLE_ARN using github_actions_role_arn. No long-lived AWS access keys are required by GitHub Actions. Keep both production environment deployment variables false and leave production unprovisioned unless explicitly approved.
+Add environment secret AWS_ROLE_ARN using github_actions_role_arn. No long-lived AWS access keys are required by GitHub Actions. For a new deployment, keep both production deployment variables false until production infrastructure is explicitly approved and validated.
 
 ## 6. Deploy the application
 
@@ -233,7 +233,7 @@ During supported failure stages, the deployment script can restore a previous co
 
 ## 11. Production
 
-Production uses main, GitHub environment prod and Terraform workspace prod. It is currently not provisioned. Before creating it, approve costs and verify development-owned shared account resources exist.
+Production uses main, GitHub environment prod and Terraform workspace prod. The production environment was successfully provisioned and validated on 22 December 2026. Before creating it, approve costs and verify development-owned shared account resources exist.
 
 ```cmd
 copy terraform\prod.tfvars.example terraform\prod.tfvars
@@ -252,7 +252,7 @@ If prod does not yet exist, use workspace new prod instead of select. Review and
 
 ## 12. HTTPS and limitations
 
-CloudFront provides viewer HTTPS on its generated domain and redirects HTTP. Frontend and API share that endpoint. The CloudFront-to-EC2 origin uses HTTP. A custom domain, DNS, custom certificate and origin-side TLS remain outstanding. Development uses one EC2 instance and Single-AZ RDS. Weekend shutdown intentionally interrupts API availability.
+CloudFront provides viewer HTTPS on its generated domain and redirects HTTP. Frontend and API share that endpoint. The CloudFront-to-EC2 origin uses HTTP. Phase 6 custom domain, DNS, custom certificate and origin-side TLS are intentionally deferred. Development uses one EC2 instance and Single-AZ RDS. Weekend shutdown intentionally interrupts API availability.
 
 ## 13. Maintenance and cleanup
 

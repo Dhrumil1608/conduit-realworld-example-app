@@ -179,7 +179,7 @@ The development backend and database are automatically stopped during weekends t
 | 6 | Custom domain and certificate configuration | Deferred |
 | 7 | Systems Manager Parameter Store | Completed |
 | 8 | Docker and Amazon ECR | Completed |
-| 9 | GitHub Actions and legacy CI/CD retirement | Completed |
+| 9 | GitHub Actions and disabled legacy CI/CD | Completed |
 | 10 | Terraform modularization | Completed |
 | 11 | AWS cost optimization and resource tagging | Completed |
 | 11 Addendum | Automated weekend scheduling | Completed |
@@ -192,8 +192,8 @@ The development backend and database are automatically stopped during weekends t
 | GitHub branch | develop | main |
 | GitHub environment | dev | prod |
 | Terraform workspace | dev | prod |
-| Infrastructure status | Provisioned | Not provisioned |
-| Automatic deployment | Enabled | Disabled |
+| Infrastructure status | Provisioned | Provisioned |
+| Automatic deployment | Enabled | Enabled |
 
 Production infrastructure was temporarily provisioned and validated during Phase 5 before being removed to control costs.
 
@@ -260,6 +260,6 @@ These estimates exclude storage, backups, public IPv4 charges and other continui
 - Development uses a single EC2 backend instance.
 - Backend availability is intentionally suspended during scheduled weekends.
 - Production infrastructure is not currently running.
-- Custom domain configuration and origin-side HTTPS remain outstanding.
+- Phase 6 custom domain configuration and origin-side HTTPS are intentionally deferred.
 - Container rollback does not automatically reverse database migrations.
 - The Secrets Manager interface endpoint was validated and removed to avoid recurring charges. The S3 gateway endpoint remains active.
