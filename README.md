@@ -142,13 +142,14 @@ This project extends the RealWorld application with Terraform-managed AWS infras
 - Development: https://d33aduqc9lwofj.cloudfront.net/
 - Development API: https://d33aduqc9lwofj.cloudfront.net/api/tags
 - AWS Region: ap-south-1
-- Production: Not currently provisioned
+- Production: https://d28v3vauwvv7np.cloudfront.net/
+- Production API: https://d28v3vauwvv7np.cloudfront.net/api/tags
 
 The development backend and database are automatically stopped during weekends to reduce AWS compute costs.
 
 ### Current AWS Architecture
 
-- Infrastructure as Code using 14 reusable Terraform modules.
+- Infrastructure as Code using six core Terraform modules (`vpc`, `ec2`, `rds`, `s3-cloudfront`, `monitoring`, `cicd`) plus the shared `account-baseline` module.
 - Amazon VPC with public and private subnets across two Availability Zones.
 - Amazon EC2 running Docker and Nginx.
 - Amazon RDS PostgreSQL in private subnets.
@@ -165,7 +166,7 @@ The development backend and database are automatically stopped during weekends t
 - EventBridge Scheduler for automated weekend cost optimization.
 - Amazon S3 Gateway VPC Endpoint.
 - Optional Secrets Manager Interface VPC Endpoint.
-- Native Amazon S3 Terraform state locking.
+- Amazon S3 remote Terraform state with DynamoDB state locking.
 
 ### Implementation and Validation
 
@@ -175,7 +176,7 @@ The development backend and database are automatically stopped during weekends t
 | 2 | Application infrastructure and deployment | Completed |
 | 3 | Automated CI/CD and rollback validation | Completed - historical architecture |
 | 4 | Monitoring, security and budget management | Completed |
-| 5 | Multi-environment infrastructure | Completed - production subsequently removed |
+| 5 | Multi-environment infrastructure | Completed - development and production deployed and validated |
 | 6 | Custom domain and certificate configuration | Deferred |
 | 7 | Systems Manager Parameter Store | Completed |
 | 8 | Docker and Amazon ECR | Completed |
@@ -195,9 +196,9 @@ The development backend and database are automatically stopped during weekends t
 | Infrastructure status | Provisioned | Provisioned |
 | Automatic deployment | Enabled | Enabled |
 
-Production infrastructure was temporarily provisioned and validated during Phase 5 before being removed to control costs.
+Production was reprovisioned and validated on 22 December 2026 using Terraform. Both environments passed zero-drift validation and frontend/backend health checks. Production CI/CD, reboot recovery and database persistence were successfully validated.
 
-Production deployment remains protected by repository-level and environment-level release gates.
+Production deployment remains protected by repository-level and environment-level release gates, which were enabled for the validated release.
 
 ### Cost Optimization
 
@@ -257,9 +258,8 @@ These estimates exclude storage, backups, public IPv4 charges and other continui
 
 ### Known Limitations
 
-- Development uses a single EC2 backend instance.
-- Backend availability is intentionally suspended during scheduled weekends.
-- Production infrastructure is not currently running.
+- Each environment uses a single EC2 backend instance.
+- Development backend availability is intentionally suspended during scheduled weekends.
 - Phase 6 custom domain configuration and origin-side HTTPS are intentionally deferred.
 - Container rollback does not automatically reverse database migrations.
 - The Secrets Manager interface endpoint was validated and removed to avoid recurring charges. The S3 gateway endpoint remains active.
