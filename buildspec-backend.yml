@@ -1,0 +1,34 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+
+  pre_build:
+    commands:
+      - echo "Checking runtime versions"
+      - node --version
+      - npm --version
+      - echo "Installing project dependencies"
+      - npm ci --include=dev
+
+  build:
+    commands:
+      - echo "Running backend unit tests"
+      - npm run test -- --run --project backend
+      - echo "Validating backend JavaScript syntax"
+      - node --check backend/index.js
+
+artifacts:
+  files:
+    - appspec.yml
+    - ecosystem.config.js
+    - package.json
+    - package-lock.json
+    - scripts/**/*
+    - backend/**/*
+  exclude-paths:
+    - backend/node_modules/**/*
+    - backend/.env
+    - backend/.env.*
