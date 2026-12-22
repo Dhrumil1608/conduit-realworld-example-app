@@ -6,7 +6,7 @@
 |---|---|
 | Project | Conduit RealWorld Example App |
 | Author | Dhrumil Shah |
-| Validation Date | 21 December 2026 |
+| Validation Date | 22 December 2026 |
 | Cloud Provider | Amazon Web Services |
 | AWS Region | ap-south-1 (Mumbai) |
 | Infrastructure as Code | Terraform |
@@ -18,7 +18,7 @@
 | Development URL | https://d33aduqc9lwofj.cloudfront.net/ |
 | Development API | https://d33aduqc9lwofj.cloudfront.net/api/tags |
 
-This report records the final pre-merge validation of the development environment, infrastructure, application, security controls, documentation and cost optimization.
+This report records the final pre-merge validation of the development and production environments, infrastructure, application, security controls, documentation and cost optimization.
 
 ## 2. Capstone Phase Summary
 
@@ -28,8 +28,8 @@ This report records the final pre-merge validation of the development environmen
 | 2 | Application and database infrastructure | Completed |
 | 3 | AWS CI/CD implementation and rollback | Completed; subsequently replaced |
 | 4 | Monitoring and security | Completed |
-| 5 | Development and production environments | Historically validated |
-| 6 | Custom domain and HTTPS | Partially completed |
+| 5 | Development and production environments | Completed and validated |
+| 6 | Custom domain and HTTPS | Intentionally deferred |
 | 7 | SSM Parameter Store integration | Completed |
 | 8 | Docker and Amazon ECR | Completed |
 | 9 | GitHub Actions, OIDC and disabled legacy CI/CD | Completed |
@@ -38,43 +38,25 @@ This report records the final pre-merge validation of the development environmen
 | 11 Addendum | Automated weekend scheduling | Completed |
 | 12 | VPC endpoints | Completed |
 
-Production infrastructure was previously validated and removed to minimize recurring AWS costs.
+Production infrastructure was previously removed to minimize costs and was successfully reprovisioned and validated on 22 December 2026.
 
-CloudFront viewer HTTPS is operational. A custom domain, custom certificate configuration and origin TLS remain outstanding.
+CloudFront viewer HTTPS is operational in both environments. Phase 6 custom domain, custom certificate configuration and origin TLS are intentionally deferred.
 
 ## 3. Terraform Infrastructure
 
-The final architecture contains the following 14 reusable Terraform modules:
+The final architecture contains six required core Terraform modules:
 
-1\. Networking
+1. VPC
+2. EC2
+3. RDS
+4. S3-CloudFront
+5. Monitoring
+6. CI/CD
 
-2\. Security groups
+A separate account-baseline module manages shared account resources.
+Existing implementation modules are preserved as nested modules.
 
-3\. Compute
-
-4\. Database
-
-5\. Frontend
-
-6\. IAM
-
-7\. ECR
-
-8\. Configuration
-
-9\. GitHub Actions
-
-10\. Monitoring
-
-11\. Security
-
-12\. Cost management
-
-13\. Weekend scheduler
-
-14\. VPC endpoints
-
-During Phase 10, twelve modules were migrated using Terraform moved blocks without creating, modifying or destroying existing infrastructure resources.
+During the initial Phase 10 refactor, twelve modules were migrated using Terraform moved blocks without creating, modifying or destroying existing infrastructure resources.
 
 The historical Phase 10 inventory contained 116 state entries, including 102 managed resources and 14 data sources. Later phases introduced additional resources.
 
@@ -87,7 +69,7 @@ The historical Phase 10 inventory contained 116 state entries, including 102 man
 | Terraform validation | Passed |
 | Infrastructure drift | None |
 | Plan detailed exit code | 0 |
-| Terraform module count | 14 |
+| Terraform core module count | 6 plus account-baseline |
 
 Terraform confirmed that the deployed development infrastructure matches its configuration.
 
@@ -137,7 +119,7 @@ The frontend production build completed successfully.
 
 The compatible semver dependency patch was installed and verified without modifying the application dependency manifests.
 
-Local tests were completed successfully. Execution of the updated workflows on the configured CI runtime remains a post-merge validation requirement.
+Local tests were completed successfully. The frontend and backend GitHub Actions workflows have subsequently completed successfully in both environments.
 
 ![Regression tests](../screenshots/final-regression-tests.png)
 
@@ -163,7 +145,7 @@ All 13 manual functionality checks were confirmed by the project author against 
 
 These are user-confirmed manual tests, not an automated integration test suite.
 
-Representative functionality and application health should be verified again after the final deployment.
+Production manual functionality and application health were subsequently verified successfully, including reboot recovery and article persistence.
 
 ![Application functionality](../screenshots/final-application-article.png)
 
@@ -233,15 +215,15 @@ These findings remain unresolved and should be addressed through a separately re
 
 | Configuration | Environment | Value |
 |---|---|---|
-| ENABLE_PROD_RELEASE | Repository | false |
+| ENABLE_PROD_RELEASE | Repository | true |
 | BACKEND_DEPLOY_ENABLED | Development | true |
 | FRONTEND_DEPLOY_ENABLED | Development | true |
-| BACKEND_DEPLOY_ENABLED | Production | false |
-| FRONTEND_DEPLOY_ENABLED | Production | false |
+| BACKEND_DEPLOY_ENABLED | Production | true |
+| FRONTEND_DEPLOY_ENABLED | Production | true |
 
 The AWS_ACCOUNT_ID environment variable is configured for both environments.
 
-Production deployment remains intentionally disabled to prevent unintended resource utilization and recurring costs.
+Production deployment gates were enabled after infrastructure validation. Both production GitHub Actions workflows completed successfully.
 
 ![Production safeguards](../screenshots/final-production-safeguards.png)
 
@@ -293,7 +275,7 @@ For additional details, refer to [COST-REPORT.md](COST-REPORT.md).
 | Version-controlled application and infrastructure | Completed |
 | Terraform reusable modules | Completed |
 | Development application deployment | Completed |
-| GitHub Actions CI/CD | Implemented; final workflow execution pending |
+| GitHub Actions CI/CD | Successfully validated in development and production |
 | OIDC-based AWS authentication | Implemented |
 | Deployment and rollback procedures | Historically validated |
 | Architecture documentation | Completed |
@@ -303,11 +285,11 @@ For additional details, refer to [COST-REPORT.md](COST-REPORT.md).
 | Final screenshot collection | Eight files present |
 | Cost optimization report | Completed |
 | Main branch synchronization | Pending final merge |
-| Production availability during demonstration | Outstanding |
-| Fresh production deployment using final architecture | Outstanding |
-| Exact six-alert acceptance verification | Current retest outstanding |
-| Custom domain and certificate renewal | Outstanding |
-| HTTPS | CloudFront viewer HTTPS operational; origin TLS outstanding |
+| Production availability during demonstration | Available at final validation |
+| Fresh production deployment using final architecture | Completed |
+| Exact six-alert acceptance verification | Historical Phase 4 evidence retained; no fresh end-to-end retest performed |
+| Custom domain and certificate renewal | Phase 6 intentionally deferred |
+| HTTPS | CloudFront viewer HTTPS operational; Phase 6 origin TLS deferred |
 
 The original AWS CodePipeline, CodeBuild and CodeDeploy approach was replaced with GitHub Actions, Amazon ECR and AWS Systems Manager.
 
@@ -356,9 +338,9 @@ Screenshot contents must be reviewed for sensitive information before committing
 
 - [ ] Merge final submission into develop.
 
-- [ ] Validate updated GitHub Actions executions.
+- [x] Validate updated GitHub Actions executions.
 
-- [ ] Verify application health after deployment.
+- [x] Verify application health after deployment.
 
 - [ ] Verify architecture diagram rendering.
 
@@ -382,17 +364,17 @@ Screenshot contents must be reviewed for sensitive information before committing
 
 ## 15. Conclusion
 
-The Conduit RealWorld development environment has been successfully implemented and validated using Terraform, Docker, Amazon ECR, AWS Systems Manager and GitHub Actions.
+The Conduit RealWorld development and production environments have been successfully implemented and validated using Terraform, Docker, Amazon ECR, AWS Systems Manager and GitHub Actions.
 
 All 26 automated regression tests and 13 user-confirmed manual functionality tests passed.
 
-Terraform reports zero infrastructure drift.
+Terraform reports zero infrastructure drift in both development and production.
 
 Security safeguards, cost monitoring and automated weekend scheduling remain operational.
 
-The project is ready for final repository review and development release validation. Production availability, fresh production deployment, custom domain and certificate requirements, and the exact current six-alert acceptance checks remain outstanding.
+Both environments have completed deployment, CI/CD, functionality and infrastructure validation. Phase 6 is intentionally deferred. Historical Phase 4 security-alert evidence remains available.
 
-## Final Infrastructure Update - 21 December 2026
+## Historical Infrastructure Update - 21 December 2026 (Superseded by final production validation)
 
 - DynamoDB state locking restored in accordance with the original capstone requirements.
 - Final production Terraform plan generated successfully with 67 planned additions.
@@ -429,3 +411,82 @@ account resources.
 - Post-migration plan exit code: 0.
 
 Historical migration declarations remain preserved.
+
+## Final Development and Production Validation - 22 December 2026
+
+### Environment Results
+
+| Validation | Development | Production |
+|---|---|---|
+| Application URL | https://d33aduqc9lwofj.cloudfront.net | https://d28v3vauwvv7np.cloudfront.net |
+| EC2 instance type | t2.micro | t3.micro |
+| RDS instance class | db.t3.micro | db.t3.micro |
+| Terraform state entries | 124 | 81 |
+| Terraform plan exit code | 0 | 0 |
+| Infrastructure drift | None | None |
+| Frontend health | HTTP 200 | HTTP 200 |
+| Backend API | Passed | Passed |
+| Manual functionality | Passed | Passed |
+| GitHub Actions frontend | Passed | Passed |
+| GitHub Actions backend | Passed | Passed |
+
+### Production Provisioning
+
+- Production was successfully provisioned using the final six-core-module architecture.
+- Production EC2 uses t3.micro following the earlier t2.micro capacity failure.
+- Two existing Secrets Manager resources were restored and imported.
+- Terraform imported 2 resources, created 65 resources, updated 2 resources and destroyed 0 resources.
+- The temporary Terraform import file was removed.
+- Production IAM authentication uses environment-scoped GitHub OIDC.
+- Production release and deployment gates are enabled.
+
+### Production CI/CD Evidence
+
+- Frontend workflow: https://github.com/Dhrumil1608/conduit-realworld-example-app/actions/runs/50978976386
+- Backend workflow: https://github.com/Dhrumil1608/conduit-realworld-example-app/actions/runs/50978965551
+- Both workflows completed successfully.
+- The production backend Docker image was published to Amazon ECR.
+- Production manual application functionality testing was confirmed by the project author.
+
+### Production Reboot and Recovery
+
+| Check | Result |
+|---|---|
+| EC2 reboot | Passed |
+| Boot ID before | c93b89e5-69e1-4daa-83d0-d29d67c58bf3 |
+| Boot ID after | 37545f91-db18-41e3-966b-bc5fbe8d1ad5 |
+| Docker, containerd and Nginx | Active |
+| Backend restart policy | unless-stopped |
+| Automatic container recovery | Passed |
+| Container health | Healthy |
+| Frontend after reboot | HTTP 200 |
+| Backend API after reboot | Passed |
+| RDS availability | Available |
+| Article persistence | Passed |
+
+The Production Reboot Validation article remained available after the reboot without manual application redeployment.
+
+### Security Acceptance Evidence
+
+Historical Phase 4 evidence documents IAM user creation, access-key creation,
+policy attachment, security-group ingress authorization and revocation,
+root login event-pattern validation, and AccessDenied alarm and recovery.
+
+The root login event pattern was validated offline. A new live root login
+was not performed. No fresh end-to-end security alert retest was performed
+during this final production release.
+
+### Final Scope
+
+- Six required core Terraform modules and the account-baseline module.
+- DynamoDB remote state locking.
+- Legacy AWS CI/CD configuration retained but disabled.
+- Both development and production applications deployed successfully.
+- Both Terraform environments verified with zero drift.
+- Phase 6 custom domain and certificate configuration intentionally deferred.
+- Existing historical screenshots retained; additional screenshots deferred.
+- Development weekend cost-optimization schedules retained.
+- Production remains running and incurs applicable AWS charges.
+
+This update supersedes the historical production cleanup and disabled
+deployment status recorded earlier in this report.

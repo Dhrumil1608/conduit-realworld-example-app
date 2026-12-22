@@ -75,7 +75,7 @@ flowchart TB
     CF --> FOK["Frontend health verification"]
 ```
 
-Workflows run separately. Deployment roles are scoped to the exact repository and environment, and the expected AWS account is checked. Production release gates remain disabled. Container rollback does not reverse database migrations.
+Workflows run separately. Deployment roles are scoped to the exact repository and environment, and the expected AWS account is checked. Production release gates are enabled following successful production infrastructure validation. Container rollback does not reverse database migrations.
 
 ## 3. Monitoring, security and cost
 
@@ -134,13 +134,13 @@ Total: 14 reusable modules.
 | GitHub environment | dev | prod |
 | Terraform workspace | dev | prod |
 | VPC CIDR | 10.0.0.0/16 | 10.20.0.0/16 (example) |
-| Infrastructure | Provisioned | Not provisioned |
-| Deployment gates | Enabled | Disabled |
+| Infrastructure | Provisioned | Provisioned |
+| Deployment gates | Enabled | Enabled |
 | Weekend scheduling | Enabled | Not applicable |
 | Shared account resources | Managed | Reused |
 
 ## 6. Limitations
 
-Single EC2 backend, Single-AZ RDS, planned weekend API downtime, HTTP backend origin, no custom domain, and production currently deprovisioned. The optional paid interface endpoint is disabled.
+Single EC2 backend, Single-AZ RDS, planned weekend API downtime, HTTP backend origin, no custom domain, and both development and production currently provisioned. The optional paid interface endpoint is disabled.
 
 See [Deployment Guide](DEPLOYMENT.md), [Terraform Infrastructure](../terraform/README.md), [Cost Report](COST-REPORT.md), and [VPC Endpoints](phase12-vpc-endpoints.md).
