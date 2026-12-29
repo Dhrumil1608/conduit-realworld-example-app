@@ -12,11 +12,23 @@ resource "aws_budgets_budget" "monthly" {
     include_credit = false
   }
 
+  dynamic "notification" {
+    for_each = toset([50, 75, 90, 100])
+
+    content {
+      comparison_operator       = "GREATER_THAN"
+      threshold                 = notification.value
+      threshold_type            = "PERCENTAGE"
+      notification_type         = "ACTUAL"
+      subscriber_sns_topic_arns = [var.alerts_topic_arn]
+    }
+  }
+
   notification {
     comparison_operator       = "GREATER_THAN"
-    threshold                 = 80
+    threshold                 = 100
     threshold_type            = "PERCENTAGE"
-    notification_type         = "ACTUAL"
+    notification_type         = "FORECASTED"
     subscriber_sns_topic_arns = [var.alerts_topic_arn]
   }
 }
