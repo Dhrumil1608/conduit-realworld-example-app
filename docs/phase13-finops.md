@@ -253,4 +253,3 @@ without replacing existing application infrastructure.
 Actual cost savings will be measured using subsequent
 
 AWS billing data.
-
