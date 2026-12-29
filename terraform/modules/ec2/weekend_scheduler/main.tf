@@ -117,13 +117,13 @@ resource "aws_iam_role_policy" "scheduler" {
   })
 }
 
-# Four recurring weekend schedules.
+# Recurring weekday and weekend cost optimization schedules.
 resource "aws_scheduler_schedule" "weekend" {
-  for_each = local.schedules
+  for_each = merge(local.schedules, local.weekday_schedules)
 
   name        = "${var.common_name}-${each.key}"
   group_name  = aws_scheduler_schedule_group.weekend.name
-  description = each.value.description
+  description = var.environment == "prod" ? replace(each.value.description, "development", "production") : each.value.description
 
   state                        = "ENABLED"
   schedule_expression          = each.value.expression

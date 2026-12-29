@@ -39,13 +39,13 @@ module "iam" {
 module "weekend_scheduler" {
   source = "./weekend_scheduler"
 
-  count = var.enable_dev_resources ? 1 : 0
+  count = (var.enable_dev_resources || var.environment == "prod") ? 1 : 0
 
   common_name   = var.common_name
   account_id    = var.account_id
   aws_partition = var.aws_partition
   aws_region    = var.aws_region
-
+  environment   = var.environment
   instance_id   = module.compute.instance_id
   instance_arn  = module.compute.instance_arn
   db_identifier = var.db_identifier
